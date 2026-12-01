@@ -2,55 +2,149 @@
 
 **Move sales and marketing to the backend of the internet, the inbox, and the phone line.**
 
-In a forest, trees do not shout advertisements at each other through the air. They do not make cold calls. Beneath the ground, mycelium moves nutrients, surpluses, and signals silently through the substrate, straight to where they are needed. Above the ground, the forest is quiet.
+> In a forest, trees do not shout advertisements at each other through the air. They do not make cold calls. Beneath the ground, mycelium moves nutrients, surpluses, and signals silently through the substrate, straight to where they are needed. Above the ground, the forest is quiet.
 
 Our economy works the exact opposite way.
 
-When you start a company, you spend weeks spamming inboxes and making cold calls. Talking is insanely slow for transferring information: a few kilobytes per minute. You burn hours on calls and emails just to discover 95% of the time that there is no fit. Meanwhile, the people on the other side drown in noise, put up walls, and end up missing the products, partners, and opportunities that would actually help them.
+When you start a company, you spend weeks spamming inboxes and making cold calls. Talking is insanely slow for transferring information: a few kilobytes per minute. You burn hours on calls and emails just to discover 95% of the time that there is no fit. Meanwhile, everyone on the receiving end drowns in noise, puts up walls, and misses the products, partners, and opportunities that would actually help them.
 
-With AI, this can be 100,000x better.
-
----
-
-## Why this exists
-
-Two things at once, not in conflict:
-
-1. **Free people from repetitive, mechanical work** so they can focus on the phenomenon of life itself: building, thinking, real craft, and being present.
-2. **Make the economy operate at an exponentially higher level** by removing friction, dead capacity, and blind spots across the web, the inbox, and the phone line.
-
-## The core shift
-
-The real bottleneck in commerce is not supply. Everyone can already shout what they sell.
-
-**The bottleneck is accurately representing demand and the company itself in information technology.**
-
-When a company is accurately represented by a private agent (built from what already happens in the business, plus the raw truth an owner is willing to tell a machine without human embarrassment), supply finds demand on its own. And it goes far beyond buying and selling:
-
-* **Customers and suppliers** match on verified track records instead of sales theater.
-* **Idle capacity** meets urgent shortages without anyone having to beg for work.
-* **Unexplored partnerships and joint ventures** surface between companies that would never have met.
-* **Succession, mergers, and acquisitions** emerge from proven complementarity, without leaking secrets.
-
-## What Substrate is (in plain language)
-
-Substrate is not another marketplace and not a profile directory you have to fill out.
-
-1. **Zero forms.** Your agent builds a living picture of your company from your real footprints (invoices, email, planning) and whatever you tell it privately.
-2. **Day-one solo value.** Even if nobody else is on the network yet, your agent acts as a quiet front door: filtering cold outreach out of your inbox and phone line, and surfacing blind spots inside your own business.
-3. **Proof from deeds, not pitches.** Repeated paid relationships without disputes beat slick websites and fake reviews.
-4. **Silent on the outside.** Cold senders always get the same neutral receipt. No `no-fit` leaks, no strategic probing, and no race-to-the-bottom price auctions that alienate good suppliers.
-5. **Quiet on the inside.** No noisy dashboard. Just a few clear proposals when something genuinely matters, with human approval first and earned autonomy over time.
-
-## How it grows without sales
-
-A system built to eliminate cold sales cannot rely on cold sales to spread.
-
-1. **An open movement, not a "Book a demo" funnel.** Founders and builders who are sick of noise turn it on out of principle.
-2. **The old noise feeds the new network.** Every cold email or call that hits a Substrate front door gets a clean, neutral handoff showing how the company now receives proposals, inviting the sender to claim their own agent.
-3. **Trusted outbound loops.** When a company sends a real request or quote inquiry to an existing partner, the other side answers in one click with no account required, and experiences the speed firsthand.
-4. **Reverse pull.** Once enough serious buyers only receive new business through their backend agent, good suppliers plug in automatically.
+With AI, this can be **100,000x better**.
 
 ---
 
-*Status: Early concept and philosophy. Defining the human-level product before writing code.*
+## Why Substrate exists
+
+Two goals that reinforce each other:
+
+1. **Free people from repetitive, mechanical work** so they can focus on the phenomenon of life itself: building, craft, thinking, and real human contact.
+2. **Make the economy operate at an exponentially higher level** by removing friction, idle capacity, and blind spots across the web, the inbox, and the phone line.
+
+The best technology disappears into the basement so the surface of life gets quiet again.
+
+---
+
+## The Old World vs. Substrate
+
+Today, discovery happens over the slowest, noisiest channels on earth: human ears and human inboxes. Substrate moves discovery, filtering, and matching underground, where agents operate in milliseconds.
+
+```mermaid
+flowchart LR
+    subgraph OLD["Today: The Noisy Frontend"]
+        direction TB
+        S1["Startup or Supplier"] -->|"Cold emails, cold calls, loud ads (few kB/min)"| W1["Walls and Gatekeepers"]
+        W1 -->|"95% noise, wasted weeks"| B1["Overwhelmed Company"]
+        W1 -.->|"Good matches get blocked too"| X1["Missed Opportunity"]
+    end
+
+    subgraph NEW["Substrate: The Quiet Backend"]
+        direction TB
+        S2["Company A Agent"] <-->|"Millisecond handshake (private and verified)"| M["Substrate Layer"]
+        M <-->|"Only real matches surface"| B2["Company B Agent"]
+        M -->|"Calm signal"| H["Two Humans Talk (only when it truly fits)"]
+    end
+```
+
+---
+
+## The Core Insight: Represent Demand, Not Just Supply
+
+Everyone tries to solve commerce from the supply side: better websites, better pitches, better outbound tools. That only creates more noise.
+
+**The real bottleneck is accurately representing demand and the company itself in information technology.**
+
+When a company has an accurate, living representation in the backend, supply finds demand automatically. Nobody has to fill out a static profile or write marketing copy.
+
+```mermaid
+flowchart TD
+    subgraph SOURCES["Real Footprints (Zero Forms)"]
+        F1["Invoices and Payments: what you truly buy and deliver"]
+        F2["Email and Requests: what customers ask for and where work stalls"]
+        F3["Planning and Capacity: upcoming shortages and idle hours"]
+        F4["Raw Owner Truth: honest goals told privately to your agent"]
+    end
+
+    F1 --> AGENT
+    F2 --> AGENT
+    F3 --> AGENT
+    F4 --> AGENT
+
+    AGENT["Your Private Company Agent"] -->|"Keeps internals private"| MIRROR["Living Company Representation"]
+
+    MIRROR --> D1["Day-1 Solo Value: quiet inbox, quiet phone, internal blind spots"]
+    MIRROR --> D2["Quiet Backend Discovery: only verified matches surface to you"]
+```
+
+### Why raw honesty finally works
+People are embarrassed to admit weaknesses, idle capacity, or exit plans to other humans. They do not want to post *"we have three engineers sitting on the bench next month"* or *"I want to sell my company in two years"* on LinkedIn.
+
+People do **not** feel that embarrassment toward a private machine that does not judge and does not gossip. A quiet backend unlocks the honest layer of the economy that human pride and caution keep hidden.
+
+---
+
+## Beyond Sales: An Economic Mycelium Layer
+
+Once companies are accurately represented as information entities, customer-supplier matching is only the first layer. The exact same substrate unlocks connections that humans could never find manually:
+
+```mermaid
+flowchart LR
+    REP["Accurate Company Representations"] --> L1["1. Demand and Supply: verified matches replace cold outreach"]
+    REP --> L2["2. Idle Capacity: surplus hours, machines, and space meet shortages"]
+    REP --> L3["3. Unexplored Partnerships: complementary companies team up"]
+    REP --> L4["4. Succession and M&A: hidden synergies surface safely"]
+    L3 --> L5["5. Liquid Coalitions: teams form, deliver, settle, and dissolve"]
+    L4 --> L5
+```
+
+In 1937, economist Ronald Coase showed that large companies exist mainly because finding, trusting, and contracting outside partners is slow and expensive. When an AI backend drops that friction by orders of magnitude, the economy becomes far more liquid:
+
+* Small, brilliant teams can plug directly into global production, capacity, and demand without hiring armies of sales reps and middle managers.
+* Physical capacity (idle machines, empty trucks, open specialist hours) stops going to waste simply because nobody knew it was available.
+* Mergers and partnerships happen because real, proven work already showed that 1 + 1 equals 3.
+
+---
+
+## Five Principles That Keep It Clean
+
+Most B2B networks die in one of two ways: they drown in spam, or they turn into ad auctions and price-squeezing tools that good suppliers boycott. Substrate is designed around five hard principles:
+
+1. **Zero forms, day-one solo value.** Nobody joins an empty network. The agent must make your inbox, phone line, and business clearer on day one, even if nobody else uses it yet.
+2. **Proof from deeds, not pitches.** Repeated, paid relationships without disputes beat slick websites, ads, and fake five-star reviews.
+3. **Silent on the outside (no information leaks).** Cold senders always receive the exact same neutral confirmation, independent of any internal match. Competitors cannot probe your agent to discover your strategy or vulnerabilities.
+4. **No race to the bottom.** Placement is never for sale, and the network never leaks one supplier's prices to another to squeeze margins. Agents match on fit, availability, and proven delivery; humans or their agents agree on price directly.
+5. **Earned autonomy.** On day one, the agent only filters noise and prepares a few calm proposals (Yes / No / Later). Only after it proves itself repeatedly can the owner raise its autonomy step by step.
+
+---
+
+## How It Grows Without Sales
+
+A project built to kill cold outreach cannot rely on cold outreach to grow. Distribution has to be built into the loop itself:
+
+```mermaid
+flowchart TD
+    M["1. Open Movement: manifesto on GitHub and X"] --> E["Early Builders and Founders: activate quiet front door"]
+
+    E --> IN["2. Inbound Noise Loop: cold emails and calls hit the front door"]
+    IN -->|"Neutral handoff: talk to our agent"| NEW1["Senders experience the speed and claim their own agent"]
+
+    E --> OUT["3. Outbound Trust Loop: real requests to existing partners"]
+    OUT -->|"1-click reply, no account needed"| NEW2["Partners see 15-second turnaround and turn it on"]
+
+    NEW1 --> TIP["4. Reverse Pull: serious buyers sit behind agents, good suppliers plug in"]
+    NEW2 --> TIP
+    TIP --> E
+```
+
+Every cold email or cold call from the old world becomes fuel for the new one. And every real request sent to an existing business partner spreads Substrate along lines of real trust.
+
+---
+
+## Current Status
+
+Substrate is currently in the **concept and design phase**.
+
+Before writing code, we are sharpening the plain-language product definition:
+* What is the single most undeniable five-minute experience on day one?
+* Where do we start so the network feels immediately alive (open movement of founders, one dense trading cluster, or both)?
+* How do we keep the system radically simple ("elegant") with as few moving parts as possible?
+
+See [VISIE.md](./VISIE.md) for the Dutch summary and open questions.
