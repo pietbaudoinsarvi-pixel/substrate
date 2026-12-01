@@ -191,4 +191,4 @@ Run the full local verification suite (unit tests, 3-node live HTTP federation s
 npm run verify
 ```
 
-See [TESTING.md](./TESTING.md) for all local testing flows, [DISTRIBUTION.md](./DISTRIBUTION.md) for the zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.
+See [VALUES.md](./VALUES.md) for the core values baked into every trained model, [PROTOCOL.md](./PROTOCOL.md) for the 4-verb LLM-Graph protocol (`PULSE / KNOCK / CHAIN / SEAL`), [TESTING.md](./TESTING.md) for all local testing flows, [DISTRIBUTION.md](./DISTRIBUTION.md) for the zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.
