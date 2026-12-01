@@ -14,7 +14,8 @@ export function createSeedState() {
   const daysFromNow = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString();
 
   const state = {
-    version: '0.2.0',
+    version: '0.3.0',
+    peers: [],
     eventLog: [
       {
         id: 'evt_seed_1',
@@ -44,7 +45,7 @@ export function createSeedState() {
         autonomyLevel: 0,
         approvedActions: 4,
         coldQuotaUsed: 0,
-        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'federation', 'autonomy'],
         dismissedCardIds: [],
         workItems: [
           {
@@ -195,7 +196,7 @@ export function createSeedState() {
         autonomyLevel: 1,
         approvedActions: 12,
         coldQuotaUsed: 0,
-        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'federation', 'autonomy'],
         dismissedCardIds: [],
         workItems: [
           {
@@ -374,7 +375,7 @@ export function createSeedState() {
         autonomyLevel: 0,
         approvedActions: 3,
         coldQuotaUsed: 0,
-        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'federation', 'autonomy'],
         dismissedCardIds: [],
         workItems: [],
         invoices: [],
@@ -529,6 +530,7 @@ export function loadState(dataPath = DEFAULT_DATA_PATH) {
       const raw = fs.readFileSync(dataPath, 'utf8');
       const parsed = JSON.parse(raw);
       parsed.eventLog = parsed.eventLog || [];
+      parsed.peers = parsed.peers || [];
       for (const c of parsed.companies || []) ensureCompanyCollections(c);
       return parsed;
     }

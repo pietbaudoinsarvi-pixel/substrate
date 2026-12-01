@@ -1,13 +1,16 @@
 {
   "name": "substrate-economy",
-  "version": "0.2.0",
-  "description": "Move sales and marketing to the backend of the internet, the inbox, and the phone line.",
+  "version": "0.3.0",
+  "description": "One modular company OS root + quiet backend commerce federation.",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "sim": "node scripts/local-federation-sim.js",
+    "bench": "node scripts/meetbank.js",
+    "verify": "npm test && npm run sim && npm run bench"
   },
   "keywords": [
     "substrate",

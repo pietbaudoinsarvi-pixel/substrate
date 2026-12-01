@@ -55,9 +55,17 @@ export function l2Normalize(vec) {
   return vec.map((v) => v * inv);
 }
 
+// Lightweight bounded cache (OpenOS Budget Law: cache-first, never recompute identical text embeddings)
+const EMBED_CACHE = new Map();
+const MAX_EMBED_CACHE = 4096;
+
 export function embedLocal(text) {
+  const key = String(text || '');
+  const cached = EMBED_CACHE.get(key);
+  if (cached) return cached;
+
   const vec = new Array(DIMENSIONS).fill(0);
-  const tokens = tokenize(text);
+  const tokens = tokenize(key);
   if (tokens.length === 0) return vec;
 
   // 1. Concept anchors (first 24 dimensions: 2 dimensions per concept cluster for rich separation)
@@ -86,7 +94,13 @@ export function embedLocal(text) {
     }
   }
 
-  return l2Normalize(vec);
+  const normalized = l2Normalize(vec);
+  if (EMBED_CACHE.size >= MAX_EMBED_CACHE) {
+    const oldestKey = EMBED_CACHE.keys().next().value;
+    EMBED_CACHE.delete(oldestKey);
+  }
+  EMBED_CACHE.set(key, normalized);
+  return normalized;
 }
 
 export async function embedText(text) {

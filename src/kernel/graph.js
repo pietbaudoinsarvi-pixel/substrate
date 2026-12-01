@@ -2,6 +2,7 @@
 // The single root underneath every business module (Work, Capacity, Ledger, Relations, Quiet Door, Network, Autonomy).
 
 import crypto from 'node:crypto';
+import { ensureSafetyGuard } from './deadman.js';
 
 export function makeId(prefix) {
   return `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
@@ -57,6 +58,7 @@ export function ensureCompanyCollections(company) {
     'capacity',
     'relations',
     'network',
+    'federation',
     'autonomy',
   ];
   company.demands = company.demands || [];
@@ -70,5 +72,8 @@ export function ensureCompanyCollections(company) {
   company.invoices = company.invoices || [];
   company.capacitySlots = company.capacitySlots || [];
   company.contacts = company.contacts || [];
+  company.savedViews = company.savedViews || [];
+  company.intentHistory = company.intentHistory || [];
+  ensureSafetyGuard(company);
   return company;
 }

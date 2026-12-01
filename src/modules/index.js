@@ -6,6 +6,7 @@ import { workModule } from './work.js';
 import { ledgerModule } from './ledger.js';
 import { capacityModule } from './capacity.js';
 import { relationsModule } from './relations.js';
+import { federationModule } from './federation.js';
 
 export const quietDoorModule = {
   id: 'quiet-door',
@@ -68,6 +69,7 @@ export function createSubstrateRuntime() {
   registry.register(capacityModule);
   registry.register(relationsModule);
   registry.register(networkModule);
+  registry.register(federationModule);
   registry.register(autonomyModule);
 
   registry.wireAll(bus);

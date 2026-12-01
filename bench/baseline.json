@@ -1,0 +1,16 @@
+{
+  "measuredAt": "2026-12-01T16:47:09.482Z",
+  "ecosystemCompanies": 120,
+  "trials": 5,
+  "matchPerCompanyMs": {
+    "mean": 2.14,
+    "p50": 1.89,
+    "p95": 3.56,
+    "stddev": 0.86
+  },
+  "inbound500TotalMs": 188.49,
+  "exclusionViolations": 0,
+  "leakViolations": 0,
+  "sybilExtraQuota": 0,
+  "rssMemoryMb": 78.1
+}

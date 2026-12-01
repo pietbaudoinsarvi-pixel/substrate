@@ -62,12 +62,228 @@ function renderAll() {
   document.getElementById('signatureSnippet').textContent =
     `No cold calls or sales emails. Talk to our Substrate agent: ${doorUrl}`;
 
+  renderSafetyAndPins(c);
   renderMorningView(c);
   renderSystemTree(c);
   renderOperations(c);
   renderMyceliumGraph();
+  renderFederation(c);
   renderRepresentation(c);
   renderInboundLog();
+}
+
+function renderSafetyAndPins(c) {
+  const guard = appState.safetyGuard || { halted: false, actionsToday: 0, maxDailyActions: 25, eurosToday: 0, maxDailyEuroCap: 5000 };
+  const banner = document.getElementById('haltBanner');
+  const deadmanBtn = document.getElementById('deadmanBtn');
+
+  if (guard.halted) {
+    banner.style.display = 'flex';
+    document.getElementById('haltBannerText').textContent =
+      `Deadman Stop is active (${guard.haltReason || 'manual halt'}). Autonomy forced to Level 0.`;
+    deadmanBtn.style.display = 'none';
+  } else {
+    banner.style.display = 'none';
+    deadmanBtn.style.display = 'inline-flex';
+  }
+
+  const pins = appState.savedViews || [];
+  const pinHost = document.getElementById('pinnedViewsChips');
+  pinHost.innerHTML = pins
+    .map((v) => `<button type="button" class="chip pinned" data-pin-intent="${escapeHtml(v.intent)}">Pinned: ${escapeHtml(v.title)}</button>`)
+    .join('');
+
+  pinHost.querySelectorAll('button[data-pin-intent]').forEach((btn) => {
+    btn.addEventListener('click', () => runIntentSynthesis(btn.dataset.pinIntent));
+  });
+}
+
+async function runIntentSynthesis(intentText) {
+  const text = String(intentText || '').trim();
+  if (!text) return;
+  document.getElementById('intentInput').value = text;
+  try {
+    const { view } = await api(`/api/companies/${activeCompanyId}/intent`, {
+      method: 'POST',
+      body: JSON.stringify({ intent: text }),
+    });
+    renderSynthesizedView(view);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function renderSynthesizedView(view) {
+  const stage = document.getElementById('synthStage');
+  stage.style.display = 'block';
+
+  const widgetsHtml = (view.widgets || [])
+    .map((w) => {
+      if (w.kind === 'metrics') {
+        return `
+          <div style="margin-top:12px;">
+            <strong style="font-size:13.5px;">${escapeHtml(w.title)}</strong>
+            <div class="stats-row" style="margin-top:8px;margin-bottom:8px;">
+              ${(w.items || []).map((m) => `<div class="stat"><div class="stat-label">${escapeHtml(m.label)}</div><div class="stat-value">${escapeHtml(m.value)}</div></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div style="margin-top:12px;">
+          <strong style="font-size:13.5px;">${escapeHtml(w.title)}</strong>
+          <div>
+            ${(w.items || []).length
+              ? w.items
+                  .map((it, idx) => `
+                    <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <div>
+                        <strong>${escapeHtml(it.title)}</strong>
+                        <small>${escapeHtml(it.meta || '')}</small>
+                      </div>
+                      ${it.action ? `<button class="primary" data-synth-action="${idx}" data-widget-title="${escapeHtml(w.title)}">${escapeHtml(it.action.label || 'Run')}</button>` : ''}
+                    </div>
+                  `)
+                  .join('')
+              : '<p style="font-size:13px;color:var(--ink-muted);margin:6px 0;">No items in this flow right now.</p>'}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  stage.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <span class="badge">OpenOS Synthesized View</span>
+        <h3 class="serif" style="margin:6px 0 0;">${escapeHtml(view.title)}</h3>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="pinViewBtn" class="primary">Pin View</button>
+        <button id="closeSynthBtn" class="ghost">Close</button>
+      </div>
+    </div>
+    ${widgetsHtml}
+  `;
+
+  document.getElementById('closeSynthBtn').addEventListener('click', () => {
+    stage.style.display = 'none';
+  });
+
+  document.getElementById('pinViewBtn').addEventListener('click', async () => {
+    try {
+      await api(`/api/companies/${activeCompanyId}/views`, {
+        method: 'POST',
+        body: JSON.stringify({ title: view.title, intent: view.intent }),
+      });
+      showToast('View pinned to your top bar for continuity.');
+      await refresh();
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  stage.querySelectorAll('button[data-synth-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const w = view.widgets.find((x) => x.title === btn.dataset.widgetTitle);
+      const item = w?.items?.[Number(btn.dataset.synthAction)];
+      const act = item?.action;
+      if (!act) return;
+      try {
+        if (act.type === 'reconcile_invoice') {
+          await api(`/api/companies/${activeCompanyId}/invoices/${act.id}/reconcile`, { method: 'POST' });
+          showToast('Invoice bank-reconciled -> Network proof updated!');
+        } else if (act.type === 'complete_work') {
+          await api(`/api/companies/${activeCompanyId}/work/${act.id}/complete`, { method: 'POST' });
+          showToast('Work completed -> Draft invoice created in Ledger!');
+        } else if (act.type === 'send_reply_link') {
+          await api(`/api/companies/${activeCompanyId}/cards/synth_${Date.now()}/decide`, {
+            method: 'POST',
+            body: JSON.stringify({
+              decision: 'yes',
+              title: act.subject,
+              body: act.summary,
+              targetCompanyId: act.targetCompanyId,
+              targetCompanyName: act.targetCompanyName,
+            }),
+          });
+          showToast('1-click partner request created in Morning View.');
+        } else if (act.type === 'federated_handshake') {
+          await api(`/api/companies/${activeCompanyId}/peers/handshake`, {
+            method: 'POST',
+            body: JSON.stringify({
+              peerUrl: act.peerUrl,
+              targetSlug: act.targetSlug,
+              proposal: `Structured capability inquiry from ${appState.activeCompany.name} regarding: ${view.intent}`,
+            }),
+          });
+          showToast('Federated HTTP handshake sent (zero-leak receipt received).');
+        }
+        await refresh();
+        await runIntentSynthesis(view.intent);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+}
+
+function renderFederation(c) {
+  const peersList = document.getElementById('peersList');
+  const matchesList = document.getElementById('peerMatchesList');
+  if (!isModuleOn('federation')) {
+    peersList.innerHTML = '<p style="font-size:13.5px;color:var(--ink-muted);">Module "federation" is uninstalled. Enable it in System Tree.</p>';
+    matchesList.innerHTML = '';
+    return;
+  }
+
+  const peers = appState.peers || [];
+  peersList.innerHTML = peers.length
+    ? peers
+        .map((p) => `
+          <div class="list-item">
+            <strong>${escapeHtml(p.url)} (${escapeHtml(p.protocol)})</strong>
+            <small>${(p.doors || []).length} public door(s) mirrored | Synced ${new Date(p.syncedAt).toLocaleTimeString()}</small>
+            <div>${(p.doors || []).map((d) => `<span class="pill">${escapeHtml(d.name)}</span>`).join('')}</div>
+          </div>
+        `)
+        .join('')
+    : '<p style="font-size:13.5px;color:var(--ink-muted);">No peer nodes connected yet. Start a second local node on port 3142 and enter http://localhost:3142 above.</p>';
+
+  const pm = appState.peerMatches || [];
+  matchesList.innerHTML = pm.length
+    ? pm
+        .map((m, idx) => `
+          <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(m.targetName)}: ${escapeHtml(m.capabilityTitle)}</strong>
+              <small>Matches "${escapeHtml(m.demandTitle)}" | Vector score ${Math.round(m.score * 100)}% | ${escapeHtml(m.peerUrl)}</small>
+            </div>
+            <button class="primary" data-peer-hs="${idx}">Send HTTP Handshake</button>
+          </div>
+        `)
+        .join('')
+    : '<p style="font-size:13.5px;color:var(--ink-muted);">No remote matches yet. Discover a peer node to run private local vector matching.</p>';
+
+  matchesList.querySelectorAll('button[data-peer-hs]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const m = pm[Number(btn.dataset.peerHs)];
+      try {
+        const res = await api(`/api/companies/${c.id}/peers/handshake`, {
+          method: 'POST',
+          body: JSON.stringify({
+            peerUrl: m.peerUrl,
+            targetSlug: m.targetSlug,
+            proposal: `Inquiry for "${m.demandTitle}" matching your public capability "${m.capabilityTitle}".`,
+          }),
+        });
+        showToast(`Federated handshake sent! Ref: ${res.receipt.reference}`);
+        await refresh();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
 }
 
 function renderMorningView(c) {
@@ -467,6 +683,58 @@ function renderInboundLog() {
     `)
     .join('');
 }
+
+// OpenOS Intent Bar & Example Chips
+document.getElementById('intentForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  runIntentSynthesis(document.getElementById('intentInput').value);
+});
+
+document.querySelectorAll('#intentChips button[data-intent]').forEach((btn) => {
+  btn.addEventListener('click', () => runIntentSynthesis(btn.dataset.intent));
+});
+
+// OpenOS Deadman Switch
+document.getElementById('deadmanBtn').addEventListener('click', async () => {
+  try {
+    await api(`/api/companies/${activeCompanyId}/deadman/stop`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: 'Operator pressed Emergency Stop' }),
+    });
+    showToast('Deadman stop engaged. Autonomy forced to Level 0.');
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('resumeDeadmanBtn').addEventListener('click', async () => {
+  try {
+    await api(`/api/companies/${activeCompanyId}/deadman/resume`, { method: 'POST' });
+    showToast('Resumed safely at Autonomy Level 0.');
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+// Open Federation Peer Discovery
+document.getElementById('peerDiscoverForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const peerUrl = document.getElementById('peerUrlInput').value.trim();
+  if (!peerUrl) return;
+  try {
+    const res = await api('/api/peers/discover', {
+      method: 'POST',
+      body: JSON.stringify({ peerUrl }),
+    });
+    document.getElementById('peerUrlInput').value = '';
+    showToast(`Discovered peer ${res.peer.url} (${res.peer.doors.length} public door(s)).`);
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
 
 // Navigation tabs
 document.querySelectorAll('nav.tabs button').forEach((btn) => {

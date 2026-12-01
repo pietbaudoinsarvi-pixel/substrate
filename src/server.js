@@ -19,11 +19,14 @@ import {
   submitOneClickReply,
 } from './engine.js';
 import { ensureCompanyCollections } from './kernel/graph.js';
+import { assertActionAllowed, ensureSafetyGuard, resumeFromDeadman, triggerDeadmanStop } from './kernel/deadman.js';
+import { synthesizeIntentView } from './kernel/synthesizer.js';
 import { createSubstrateRuntime } from './modules/index.js';
 import { completeWorkItem, createWorkItem } from './modules/work.js';
 import { createInvoice, reconcileInvoice } from './modules/ledger.js';
 import { logCapacitySlot } from './modules/capacity.js';
 import { addRelation } from './modules/relations.js';
+import { discoverPeer, matchLocalDemandsAgainstPeers, sendFederatedHandshake } from './modules/federation.js';
 import { projectNetwork2D } from './vector.js';
 import { DEFAULT_DATA_PATH, loadState, saveState } from './store.js';
 
@@ -135,8 +138,17 @@ function buildNetworkGraph(state, registry) {
   return { nodes, edges };
 }
 
-export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
-  let state = loadState(dataPath);
+export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH, initialState = null } = {}) {
+  let state;
+  if (initialState) {
+    state = initialState;
+    state.eventLog = state.eventLog || [];
+    state.peers = state.peers || [];
+    for (const c of state.companies || []) ensureCompanyCollections(c);
+    saveState(state, dataPath);
+  } else {
+    state = loadState(dataPath);
+  }
   const { bus, registry } = createSubstrateRuntime();
 
   const persist = () => saveState(state, dataPath);
@@ -151,9 +163,9 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
       if (method === 'GET' && pathname === '/.well-known/substrate.json') {
         const publicDoors = state.companies.filter((c) => registry.isInstalled(c, 'quiet-door'));
         return sendJson(res, 200, {
-          protocol: 'substrate/0.2',
-          architecture: 'unified-kernel-modular-tree',
-          description: 'Unified modular company kernel + quiet backend commerce discovery node',
+          protocol: 'substrate/0.3',
+          architecture: 'unified-kernel-modular-tree-federated',
+          description: 'Unified modular company OS kernel + open federated quiet commerce node',
           modulesAvailable: registry.listCatalog().map((m) => ({
             id: m.id,
             name: m.name,
@@ -162,6 +174,8 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           })),
           principles: [
             'one unified company root, modularly installable branches',
+            'intent-driven UI synthesized on command with pinning',
+            'deadman switch bounds every autonomous action',
             'zero-leak neutral inbound receipts',
             'placement is never for sale',
             'earned UBO-grouped quota',
@@ -174,6 +188,16 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
             region: c.region,
             certifications: c.certifications || [],
             intakeEndpoint: `/api/door/${c.slug}`,
+            // Only coarse, explicitly public supply capabilities (never rates, margins, or private truths)
+            publicCapabilities: (c.supplies || [])
+              .filter((s) => s.status !== 'revoked')
+              .map((s) => ({
+                title: s.title,
+                skills: s.skills || [],
+                weekStart: s.weekStart || null,
+                weekEnd: s.weekEnd || null,
+                region: s.region || c.region,
+              })),
           })),
         });
       }
@@ -207,11 +231,17 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
         const events = active
           ? (state.eventLog || []).filter((e) => !e.companyId || e.companyId === active.id).slice(0, 15)
           : [];
+        const peerMatches = active && registry.isInstalled(active, 'federation')
+          ? matchLocalDemandsAgainstPeers(active, state).slice(0, 8)
+          : [];
 
         return sendJson(res, 200, {
           activeCompany: active,
           activeQuota: active ? computeEarnedQuota(active, state.companies) : null,
           activeProofSummary: active ? computeRepeatProofSummary(active, state.companies) : null,
+          safetyGuard: active ? ensureSafetyGuard(active) : null,
+          savedViews: active ? active.savedViews || [] : [],
+          intentHistory: active ? (active.intentHistory || []).slice(0, 8) : [],
           modules: registry.listCatalog(active),
           companies: companiesSummary,
           cards,
@@ -219,6 +249,8 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           replyLinks,
           ownMandates,
           events,
+          peers: state.peers || [],
+          peerMatches,
           graph: buildNetworkGraph(state, registry),
         });
       }
@@ -378,16 +410,105 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
         return sendJson(res, 201, result);
       }
 
-      // Update earned autonomy level (only by explicit human opt-in)
+      // Update earned autonomy level (only by explicit human opt-in and never while deadman stop is active)
       const autonomyMatch = pathname.match(/^\/api\/companies\/([^/]+)\/autonomy$/);
       if (method === 'POST' && autonomyMatch) {
         const company = state.companies.find((c) => c.id === autonomyMatch[1]);
         if (!company) return sendJson(res, 404, { error: 'Company not found' });
         const body = await readJsonBody(req);
         const level = Math.max(0, Math.min(3, Number(body.level || 0)));
+        if (level > 0) {
+          assertActionAllowed(company, { euroAmount: 0, autonomous: false });
+        }
         company.autonomyLevel = level;
         persist();
         return sendJson(res, 200, { autonomyLevel: company.autonomyLevel });
+      }
+
+      // OpenOS Intent Synthesizer: generate a dynamic UI view on command from the unified root
+      const intentMatch = pathname.match(/^\/api\/companies\/([^/]+)\/intent$/);
+      if (method === 'POST' && intentMatch) {
+        const company = state.companies.find((c) => c.id === intentMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const view = synthesizeIntentView(company, state, registry, body.intent);
+        bus.emit('kernel.intent_synthesized', {
+          companyId: company.id,
+          summary: `Synthesized UI for intent: "${body.intent.slice(0, 60)}"`,
+        }, { state, registry });
+        persist();
+        return sendJson(res, 200, { view });
+      }
+
+      // Pin / Save synthesized view for continuity
+      const viewsMatch = pathname.match(/^\/api\/companies\/([^/]+)\/views$/);
+      if (method === 'POST' && viewsMatch) {
+        const company = state.companies.find((c) => c.id === viewsMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        if (!body.intent || !body.title) return sendJson(res, 400, { error: 'title and intent are required' });
+        company.savedViews = company.savedViews || [];
+        const saved = {
+          id: createId('pin'),
+          title: String(body.title).trim(),
+          intent: String(body.intent).trim(),
+          pinnedAt: new Date().toISOString(),
+        };
+        company.savedViews.unshift(saved);
+        persist();
+        return sendJson(res, 201, { savedView: saved, savedViews: company.savedViews });
+      }
+
+      const viewDeleteMatch = pathname.match(/^\/api\/companies\/([^/]+)\/views\/([^/]+)$/);
+      if (method === 'DELETE' && viewDeleteMatch) {
+        const company = state.companies.find((c) => c.id === viewDeleteMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        company.savedViews = (company.savedViews || []).filter((v) => v.id !== viewDeleteMatch[2]);
+        persist();
+        return sendJson(res, 200, { savedViews: company.savedViews });
+      }
+
+      // OpenOS Deadman Switch (Emergency Stop & Explicit Resume)
+      const deadmanStopMatch = pathname.match(/^\/api\/companies\/([^/]+)\/deadman\/stop$/);
+      if (method === 'POST' && deadmanStopMatch) {
+        const company = state.companies.find((c) => c.id === deadmanStopMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const guard = triggerDeadmanStop(company, body.reason, { bus, state, registry });
+        persist();
+        return sendJson(res, 200, { safetyGuard: guard, autonomyLevel: company.autonomyLevel });
+      }
+
+      const deadmanResumeMatch = pathname.match(/^\/api\/companies\/([^/]+)\/deadman\/resume$/);
+      if (method === 'POST' && deadmanResumeMatch) {
+        const company = state.companies.find((c) => c.id === deadmanResumeMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const guard = resumeFromDeadman(company, { bus, state, registry });
+        persist();
+        return sendJson(res, 200, { safetyGuard: guard, autonomyLevel: company.autonomyLevel });
+      }
+
+      // Open Multi-Node Federation API (Peer Discovery & Cross-Node Handshake)
+      if (method === 'GET' && pathname === '/api/peers') {
+        return sendJson(res, 200, { peers: state.peers || [] });
+      }
+
+      if (method === 'POST' && pathname === '/api/peers/discover') {
+        const body = await readJsonBody(req);
+        if (!body.peerUrl) return sendJson(res, 400, { error: 'peerUrl is required' });
+        const peer = await discoverPeer(state, body.peerUrl, { bus, registry });
+        persist();
+        return sendJson(res, 200, { peer, peers: state.peers });
+      }
+
+      const peerHandshakeMatch = pathname.match(/^\/api\/companies\/([^/]+)\/peers\/handshake$/);
+      if (method === 'POST' && peerHandshakeMatch) {
+        const company = state.companies.find((c) => c.id === peerHandshakeMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = await sendFederatedHandshake(company, body, { bus, state, registry });
+        persist();
+        return sendJson(res, 202, result);
       }
 
       // Decide on a Morning Card (yes / no / later)
@@ -565,9 +686,13 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirectRun) {
   const port = Number(process.env.PORT || 3141);
-  const server = createSubstrateServer();
+  const dataPath = process.env.SUBSTRATE_DATA
+    ? path.resolve(process.cwd(), process.env.SUBSTRATE_DATA)
+    : DEFAULT_DATA_PATH;
+  const server = createSubstrateServer({ dataPath });
   server.listen(port, () => {
-    console.log(`Substrate running quietly at http://localhost:${port}`);
+    console.log(`Substrate OS running quietly at http://localhost:${port}`);
+    console.log(`Data store:                ${dataPath}`);
     console.log(`Open discovery manifest:   http://localhost:${port}/.well-known/substrate.json`);
   });
 }

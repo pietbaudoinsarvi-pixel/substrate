@@ -148,9 +148,15 @@ Every company today runs 10 to 25 disconnected tools (CRM, Jira, accounting, spr
 * **`capacity`** (replaces shift rosters, planning, machine schedules)
 * **`relations`** (replaces CRM and PDF quotes with 1-click partner links)
 * **`network`** (replaces cold outbound, B2B marketplaces, and M&A brokers via the 3-layer Vector Space)
-* **`autonomy`** (replaces noisy dashboards with at most 3 calm morning cards + earned autonomy)
+* **`federation`** (open peer-to-peer HTTP discovery via `/.well-known/substrate.json` without a central monopolist)
+* **`autonomy`** (replaces noisy dashboards with at most 3 calm morning cards + earned autonomy + OpenOS Deadman Switch)
 
-Install only the branches you need today; add more in one click as you grow. Because they all share one root and one Event Bus, completing out-of-scope work automatically drafts an invoice, reconciling payment updates verified network proof, and logging capacity refreshes backend matching in milliseconds. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full tree diagram.
+### Inspired by OpenOS
+* **No folders, UI on command:** Type your intent into the top bar (*"Show my cash leaks"*, *"Find a SOC partner for week 12"*) and Substrate synthesizes a live cross-module view on the spot, with 1-click pinning for continuity.
+* **Deadman Switch:** Autonomous actions are strictly bounded by daily action and euro caps, with a 1-click Emergency Stop that forces Autonomy back to Level 0.
+* **Meetbank & Efficiency Ratchet:** Every performance claim is measured locally with p50/p95 latency, noise (stddev), and memory footprint (`npm run bench`).
+
+Install only the branches you need today; add more in one click as you grow. Because they all share one root and one Event Bus, completing out-of-scope work automatically drafts an invoice, reconciling payment updates verified network proof, and logging capacity refreshes backend matching in milliseconds. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full tree diagram and [TESTING.md](./TESTING.md) for local testing and multi-node simulation.
 
 ## Vector Space Architecture (Why Not a Rigid Alphabet)
 
@@ -179,10 +185,10 @@ Open `http://localhost:3141` to explore:
 * **Quiet Front Door (`/door/:slug`) & 1-Click Reply (`/reply/:token`):** experience both viral growth loops and verify that cold senders receive an identical, leak-free confirmation every time.
 * **Open Discovery Manifest:** `/.well-known/substrate.json`.
 
-Run the automated test suite covering all privacy, anti-spam, vector-space, and double-blind invariants:
+Run the full local verification suite (unit tests, 3-node live HTTP federation simulation, and the 120-company Meetbank benchmark):
 
 ```bash
-npm test
+npm run verify
 ```
 
-See [DISTRIBUTION.md](./DISTRIBUTION.md) for the complete zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.
+See [TESTING.md](./TESTING.md) for all local testing flows, [DISTRIBUTION.md](./DISTRIBUTION.md) for the zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.

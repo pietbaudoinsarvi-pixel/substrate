@@ -20,15 +20,38 @@
       <div class="controls">
         <select id="companySelect" aria-label="Active company"></select>
         <a id="openDoorBtn" class="btn" target="_blank" rel="noopener">Open Quiet Door</a>
+        <button id="deadmanBtn" class="danger" title="OpenOS Deadman Switch: immediately halt autonomous actions">Emergency Stop</button>
         <button id="claimCompanyBtn" class="primary">+ Claim your company</button>
       </div>
     </header>
+
+    <div id="haltBanner" class="halt-banner" style="display:none;">
+      <span id="haltBannerText">Deadman Stop is active. All autonomous actions are halted (Level 0).</span>
+      <button id="resumeDeadmanBtn">Resume safely at Level 0</button>
+    </div>
+
+    <!-- OPENOS INTENT BAR: NO FOLDERS, DYNAMIC UI ON COMMAND -->
+    <section class="intent-bar" aria-label="Intent Synthesizer">
+      <form id="intentForm" class="intent-row">
+        <input id="intentInput" placeholder="What do you want to achieve right now? (No folders: ask for cash leaks, capacity matches, quiet door status, or M&A...)" />
+        <button type="submit" class="primary">Synthesize View</button>
+      </form>
+      <div class="intent-chips" id="intentChips">
+        <button type="button" class="chip" data-intent="Show my open cash and revenue leaks">Cash &amp; revenue leaks</button>
+        <button type="button" class="chip" data-intent="Find a verified SOC partner for week 12">Find SOC partner W12</button>
+        <button type="button" class="chip" data-intent="Check my quiet front door spam and quota">Quiet door status</button>
+        <button type="button" class="chip" data-intent="Explore partnerships and double-blind M&A">Partnerships &amp; M&amp;A</button>
+        <span id="pinnedViewsChips" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+      </div>
+      <div id="synthStage" class="synth-stage" style="display:none;"></div>
+    </section>
 
     <nav class="tabs" role="tablist">
       <button class="active" data-tab="morning">Morning View (Max 3)</button>
       <button data-tab="tree">System Tree (Modules)</button>
       <button data-tab="operations">Operations (1 Root)</button>
       <button data-tab="mycelium">Mycelium Vector Space</button>
+      <button data-tab="federation">Open Federation</button>
       <button data-tab="representation">Living Representation</button>
       <button data-tab="door">Quiet Front Door</button>
     </nav>
@@ -173,6 +196,34 @@
         <p id="graphDetailBody" style="margin:6px 0 0;color:var(--ink-muted);font-size:14px;">
           Close proximity means overlapping customer context or matching demand and supply in the vector space.
         </p>
+      </div>
+    </section>
+
+    <!-- TAB 4b: OPEN MULTI-NODE FEDERATION -->
+    <section id="tab-federation" class="panel">
+      <div class="section-intro">
+        <div>
+          <h2 class="serif">Open Multi-Node Federation</h2>
+          <p>Connect to any other Substrate node over HTTP (for example a second local node on http://localhost:3142). Your node mirrors only public capabilities and evaluates matches privately in your own vector space.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <form id="peerDiscoverForm" class="intent-row">
+          <input id="peerUrlInput" placeholder="Peer node URL (e.g. http://localhost:3142)" required />
+          <button type="submit" class="primary">Discover Peer (/.well-known/substrate.json)</button>
+        </form>
+      </div>
+
+      <div class="split">
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Connected Peer Nodes</h3>
+          <div id="peersList"></div>
+        </div>
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Local Vector Matches Against Remote Peers</h3>
+          <div id="peerMatchesList"></div>
+        </div>
       </div>
     </section>
 

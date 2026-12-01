@@ -180,7 +180,7 @@ test('Live HTTP server serves open manifest, Quiet Front Door, and 1-Click Reply
   try {
     // 1. Open discovery manifest
     const wellKnown = await fetch(`${base}/.well-known/substrate.json`).then((r) => r.json());
-    assert.equal(wellKnown.protocol, 'substrate/0.2');
+    assert.equal(wellKnown.protocol, 'substrate/0.3');
     assert.ok(wellKnown.doors.length >= 5);
 
     // 2. State + Morning Cards
