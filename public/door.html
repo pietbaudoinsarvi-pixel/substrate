@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Substrate Quiet Front Door</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="centered-page">
+    <div class="box">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1 class="serif" id="doorTitle" style="font-size:22px;">Quiet Front Door</h1>
+          <p id="doorSubtitle">Loading company door...</p>
+        </div>
+      </div>
+
+      <p style="font-size:14px;color:var(--ink-muted);margin-bottom:18px;">
+        This company does not take cold calls or unsolicited sales emails. Submit clear, factual details below. Their private agent evaluates fit in the backend and only interrupts a human when there is a real match.
+      </p>
+
+      <form id="doorForm" class="form-stack">
+        <input id="senderOrg" placeholder="Your company name" required />
+        <input id="senderEmail" type="email" placeholder="Your work email" required />
+        <textarea id="proposal" rows="5" placeholder="Plain facts only: what you deliver, when you are available, and what verifiable track record you have." required></textarea>
+        <button type="submit" class="primary">Submit to Backend Agent</button>
+      </form>
+
+      <div id="receiptArea"></div>
+    </div>
+
+    <p style="text-align:center;font-size:13px;color:var(--ink-muted);">
+      Tired of cold calls and noisy inboxes? <a href="/?claim=1" style="color:var(--forest);font-weight:600;">Claim your own Substrate Front Door in 2 minutes.</a>
+    </p>
+  </main>
+
+  <script>
+    const slug = window.location.pathname.split('/').filter(Boolean).pop();
+
+    fetch(`/api/door/${encodeURIComponent(slug)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error) {
+          document.getElementById('doorTitle').textContent = 'Front door not found';
+          document.getElementById('doorForm').style.display = 'none';
+          return;
+        }
+        document.title = `${data.name} | Substrate Quiet Front Door`;
+        document.getElementById('doorTitle').textContent = data.name;
+        document.getElementById('doorSubtitle').textContent = `${data.sector} | ${data.region}`;
+      });
+
+    document.getElementById('doorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`/api/door/${encodeURIComponent(slug)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          senderOrg: document.getElementById('senderOrg').value,
+          senderEmail: document.getElementById('senderEmail').value,
+          proposal: document.getElementById('proposal').value,
+          channel: 'public_front_door',
+        }),
+      });
+      const receipt = await res.json();
+      document.getElementById('doorForm').style.display = 'none';
+      document.getElementById('receiptArea').innerHTML = `
+        <div class="receipt-box">
+          <strong>${receipt.message}</strong>
+          <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink-muted);">Reference: ${receipt.reference}</p>
+          <p style="margin:12px 0 0;"><a class="btn primary" href="${receipt.claimFrontDoorUrl}">Claim your own Quiet Front Door</a></p>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

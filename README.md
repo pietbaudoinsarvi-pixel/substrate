@@ -138,13 +138,37 @@ Every cold email or cold call from the old world becomes fuel for the new one. A
 
 ---
 
-## Current Status
+## Vector Space Architecture (Why Not a Rigid Alphabet)
 
-Substrate is currently in the **concept and design phase**.
+Hand-built commerce languages (like EDI or 5,000-code industry taxonomies) go stale as soon as the real economy invents something new. Substrate instead uses a **three-layer funnel** with a vector space at its heart:
 
-Before writing code, we are sharpening the plain-language product definition:
-* What is the single most undeniable five-minute experience on day one?
-* Where do we start so the network feels immediately alive (open movement of founders, one dense trading cluster, or both)?
-* How do we keep the system radically simple ("elegant") with as few moving parts as possible?
+1. **Layer 1: Hard Facts and Guardrails.** Time windows, geography, certifications, hard exclusions (like *"no WordPress"*), and Sybil-proof earned quotas filter out everything that is factually impossible in microseconds.
+2. **Layer 2: Dual Vector Space.** Companies are mapped into separate **demand**, **supply**, and **context** vectors so a shortage lands geometrically next to the right capability, and complementary companies serving similar customers surface for joint bids, partnerships, and M&A.
+3. **Layer 3: Calm Human Translation.** Only the tiny top set is evaluated for nuance and translated into at most three calm morning cards with clickable source evidence.
 
-See [VISIE.md](./VISIE.md) for the Dutch summary and open questions.
+---
+
+## Run It Yourself in 10 Seconds (Zero Dependencies)
+
+Substrate runs out of the box on Node.js 20+ with zero external packages to install:
+
+```bash
+git clone https://github.com/pietbaudoinsarvi-pixel/substrate.git
+cd substrate
+npm start
+```
+
+Open `http://localhost:3141` to explore:
+* **Calm Morning View:** at most 3 verified cards per company (Yes / No / Later) and the Earned Autonomy Ladder.
+* **Mycelium Vector Space:** interactive 2D projection of live companies connected by demand/supply matches, complementarity synergies, and double-blind mandates.
+* **Living Representation:** drop raw emails, capacity notes, or private truths and watch constraints and matches update instantly.
+* **Quiet Front Door (`/door/:slug`) & 1-Click Reply (`/reply/:token`):** experience both viral growth loops and verify that cold senders receive an identical, leak-free confirmation every time.
+* **Open Discovery Manifest:** `/.well-known/substrate.json`.
+
+Run the automated test suite covering all privacy, anti-spam, vector-space, and double-blind invariants:
+
+```bash
+npm test
+```
+
+See [DISTRIBUTION.md](./DISTRIBUTION.md) for the complete zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.

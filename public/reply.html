@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Substrate 1-Click Partner Reply</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="centered-page">
+    <div class="box">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1 class="serif" id="replyTitle" style="font-size:21px;">Partner Request</h1>
+          <p id="replyMeta">Loading request...</p>
+        </div>
+      </div>
+
+      <p id="replySummary" style="font-size:14.5px;margin-bottom:18px;"></p>
+
+      <div id="replyControls" class="form-stack">
+        <input id="responderName" placeholder="Your name or company" />
+        <textarea id="replyNote" rows="3" placeholder="Optional note (e.g. available from week 12, happy to share details)"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="primary" data-choice="yes">Yes, we can do this</button>
+          <button data-choice="counter">Counter-proposal</button>
+          <button class="ghost" data-choice="no">Not this time</button>
+        </div>
+      </div>
+
+      <div id="doneArea"></div>
+    </div>
+  </main>
+
+  <script>
+    const token = window.location.pathname.split('/').filter(Boolean).pop();
+
+    fetch(`/api/reply/${encodeURIComponent(token)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error || !data.link) {
+          document.getElementById('replyTitle').textContent = 'Request link not found';
+          document.getElementById('replyControls').style.display = 'none';
+          return;
+        }
+        const l = data.link;
+        document.getElementById('replyTitle').textContent = l.subject;
+        document.getElementById('replyMeta').textContent = `From ${l.fromCompanyName} to ${l.toCompanyName} (no account required)`;
+        document.getElementById('replySummary').textContent = l.summary;
+        document.getElementById('responderName').value = l.toCompanyName || '';
+      });
+
+    document.querySelectorAll('#replyControls button[data-choice]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch(`/api/reply/${encodeURIComponent(token)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            choice: btn.dataset.choice,
+            note: document.getElementById('replyNote').value,
+            responderName: document.getElementById('responderName').value,
+          }),
+        });
+        const data = await res.json();
+        document.getElementById('replyControls').style.display = 'none';
+        document.getElementById('doneArea').innerHTML = `
+          <div class="receipt-box">
+            <strong>Reply recorded: "${data.link.reply.choice}".</strong>
+            <p style="margin:8px 0 12px;">${data.claimMessage}</p>
+            <a class="btn primary" href="${data.claimUrl}">Activate Substrate for your company (2 min)</a>
+          </div>
+        `;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "substrate-economy",
+  "version": "0.1.0",
+  "description": "Move sales and marketing to the backend of the internet, the inbox, and the phone line.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "substrate",
+    "mycelium",
+    "ai-economy",
+    "agents",
+    "vector-space",
+    "quiet-software"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
