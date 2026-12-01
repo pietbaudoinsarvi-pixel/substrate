@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Substrate | The Quiet Backend of the Economy</title>
+  <title>Substrate | One Modular System for the Entire Company</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
         <div class="brand-mark">S</div>
         <div>
           <h1 class="serif">Substrate</h1>
-          <p>Sales and marketing, moved to the backend.</p>
+          <p>One modular company root. Quiet backend commerce.</p>
         </div>
       </div>
 
@@ -26,6 +26,8 @@
 
     <nav class="tabs" role="tablist">
       <button class="active" data-tab="morning">Morning View (Max 3)</button>
+      <button data-tab="tree">System Tree (Modules)</button>
+      <button data-tab="operations">Operations (1 Root)</button>
       <button data-tab="mycelium">Mycelium Vector Space</button>
       <button data-tab="representation">Living Representation</button>
       <button data-tab="door">Quiet Front Door</button>
@@ -36,9 +38,8 @@
       <div class="section-intro">
         <div>
           <h2 class="serif" id="morningGreeting">Your calm morning view</h2>
-          <p>No noisy dashboard. At most three verified cards that genuinely deserve a human decision today.</p>
+          <p>No noisy dashboard. At most three verified cards from across all active modules that genuinely deserve a human decision today.</p>
         </div>
-        <div id="replyLinksShortcut"></div>
       </div>
 
       <div class="stats-row" id="statsRow"></div>
@@ -47,7 +48,7 @@
       <div class="box" id="replyLinksBox" style="display:none;">
         <h3 class="serif" style="margin:0 0 8px;">Active 1-Click Partner Links (Viral Trust Loop)</h3>
         <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-muted);">
-          Sent without requiring the other party to create an account. Open any link below to experience the 15-second reply flow.
+          Sent without requiring the other party to create an account. When they click Yes, Substrate automatically creates the project in Work.
         </p>
         <div id="replyLinksList"></div>
       </div>
@@ -61,12 +62,100 @@
       </div>
     </section>
 
-    <!-- TAB 2: MYCELIUM VECTOR SPACE -->
+    <!-- TAB 2: SYSTEM TREE (MODULAR INSTALLER) -->
+    <section id="tab-tree" class="panel">
+      <div class="section-intro">
+        <div>
+          <h2 class="serif">The Modular System Tree</h2>
+          <p>One unified Substrate Kernel underneath. Install only the branches your company needs today, replacing disconnected SaaS tools without migrations.</p>
+        </div>
+        <a id="exportGraphLink" class="btn" target="_blank" rel="noopener">Export Full Company Graph (JSON)</a>
+      </div>
+
+      <div class="cards-grid" id="moduleTreeGrid"></div>
+
+      <div class="box">
+        <h3 class="serif" style="margin:0 0 8px;">Live Kernel Event Bus (Cross-Module Automations)</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);">
+          Because every module shares one root, closing out-of-scope work drafts an invoice in Ledger, reconciling payment updates Network proof, and logging capacity refreshes the Vector Space automatically.
+        </p>
+        <div id="eventLogList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNIFIED OPERATIONS -->
+    <section id="tab-operations" class="panel">
+      <div class="section-intro">
+        <div>
+          <h2 class="serif">Unified Operations on One Root</h2>
+          <p>Try completing an out-of-scope work item, bank-reconciling an invoice, or logging idle capacity and watch the cascade flow automatically across Ledger, Proof, and Vector Space.</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Work &amp; Execution (Replaces Jira / Linear)</h3>
+          <div id="workList"></div>
+          <form id="workForm" class="form-stack" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <input id="workTitle" placeholder="New work item (e.g. Emergency firewall patch)" required />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="workClient" placeholder="Client name" style="flex:1;" required />
+              <input id="workHours" type="number" min="1" value="8" style="width:90px;" />
+              <input id="workRate" type="number" min="0" value="125" style="width:100px;" />
+            </div>
+            <label style="font-size:13px;display:flex;align-items:center;gap:8px;color:var(--ink-muted);">
+              <input id="workOutOfScope" type="checkbox" checked style="width:auto;" />
+              Out-of-scope billable (auto-drafts invoice in Ledger on completion)
+            </label>
+            <button type="submit" class="primary">Add work item</button>
+          </form>
+        </div>
+
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Ledger &amp; Payment Graph (Replaces Moneybird / Exact)</h3>
+          <div id="invoicesList"></div>
+          <form id="invoiceForm" class="form-stack" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <input id="invCounterparty" placeholder="Client name (e.g. Gemeente Arnhem)" required />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="invService" placeholder="Service delivered" style="flex:1;" required />
+              <input id="invAmount" type="number" min="1" value="4500" style="width:110px;" />
+            </div>
+            <button type="submit">Create invoice</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3 class="serif" style="margin:0 0 8px;">Capacity &amp; Assets (Replaces Rosters &amp; Machine Sheets)</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);">
+          Logging a shortage or idle hours writes straight to the shared root and updates backend vector matching immediately.
+        </p>
+        <form id="capacityForm" class="form-stack" style="margin-bottom:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="capKind">
+              <option value="surplus">Surplus / Idle capacity</option>
+              <option value="shortage">Shortage / Need capacity</option>
+            </select>
+            <input id="capResource" placeholder="Team or machine (e.g. 5-Axis CNC)" style="flex:1;" required />
+            <input id="capTitle" placeholder="Skill or capability" style="flex:2;" required />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="capHours" type="number" min="1" value="40" style="width:100px;" placeholder="Hours" />
+            <input id="capWeekStart" type="number" min="1" max="52" value="12" style="width:100px;" placeholder="Start wk" />
+            <input id="capWeekEnd" type="number" min="1" max="52" value="15" style="width:100px;" placeholder="End wk" />
+            <button type="submit" class="primary">Sync capacity to Substrate</button>
+          </div>
+        </form>
+        <div id="capacityList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MYCELIUM VECTOR SPACE -->
     <section id="tab-mycelium" class="panel">
       <div class="section-intro">
         <div>
           <h2 class="serif">The Underground Vector Space</h2>
-          <p>Companies are projected directly from their 96-dimensional demand, supply, and context vectors. Click any node to inspect how the backend connects them in milliseconds.</p>
+          <p>Companies with the Network module active are projected from their 96-dimensional demand, supply, and context vectors. Click any node to inspect live connections.</p>
         </div>
       </div>
 
@@ -87,7 +176,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: LIVING REPRESENTATION -->
+    <!-- TAB 5: LIVING REPRESENTATION -->
     <section id="tab-representation" class="panel">
       <div class="section-intro">
         <div>
@@ -142,7 +231,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: QUIET FRONT DOOR -->
+    <!-- TAB 6: QUIET FRONT DOOR -->
     <section id="tab-door" class="panel">
       <div class="section-intro">
         <div>
@@ -187,9 +276,9 @@
   <!-- MODAL: CLAIM YOUR COMPANY -->
   <div class="modal-backdrop" id="claimModal">
     <div class="modal">
-      <h2 class="serif" style="margin:0 0 6px;">Claim your Substrate Front Door</h2>
+      <h2 class="serif" style="margin:0 0 6px;">Claim your Substrate Root</h2>
       <p style="margin:0 0 16px;font-size:13.5px;color:var(--ink-muted);">
-        Zero forms later. Just your company name and one honest sentence about what you do or need right now.
+        Start minimal or install the whole tree. Just your company name and one honest sentence about what you do or need right now.
       </p>
       <form id="claimForm" class="form-stack">
         <input id="claimName" placeholder="Company name" required />
@@ -198,7 +287,7 @@
         <textarea id="claimFootprint" rows="3" placeholder="One raw truth: what are you looking for, or what capacity do you have open?"></textarea>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
           <button type="button" id="closeModalBtn">Cancel</button>
-          <button type="submit" class="primary">Create Quiet Door</button>
+          <button type="submit" class="primary">Create Substrate Node</button>
         </div>
       </form>
     </div>

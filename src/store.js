@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureCompanyCollections } from './kernel/graph.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_DATA_PATH = path.resolve(__dirname, '../data/substrate.json');
@@ -12,8 +13,24 @@ export function createSeedState() {
   const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
   const daysFromNow = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString();
 
-  return {
-    version: '0.1.0',
+  const state = {
+    version: '0.2.0',
+    eventLog: [
+      {
+        id: 'evt_seed_1',
+        type: 'capacity.updated',
+        companyId: 'cmp_nordic_cloud',
+        at: daysAgo(1),
+        summary: 'Capacity synced into Substrate vector space (M365 & Intune engineers)',
+      },
+      {
+        id: 'evt_seed_2',
+        type: 'ledger.payment_reconciled',
+        companyId: 'cmp_ijssel_sec',
+        at: daysAgo(2),
+        summary: 'Bank-reconciled payment from Gemeente Zwolle updated verified repeat proof',
+      },
+    ],
     companies: [
       {
         id: 'cmp_nordic_cloud',
@@ -27,7 +44,83 @@ export function createSeedState() {
         autonomyLevel: 0,
         approvedActions: 4,
         coldQuotaUsed: 0,
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
         dismissedCardIds: [],
+        workItems: [
+          {
+            id: 'wrk_vc_1',
+            title: 'Emergency Intune device lockdown rollout (out-of-scope)',
+            clientName: 'Kliniek Rijnzicht',
+            clientUbo: 'ubo_kliniek_rijn',
+            service: 'Intune Hardening',
+            hours: 18,
+            hourlyRate: 125,
+            outOfScope: true,
+            status: 'open',
+            sourceRef: 'ticket:4419',
+            createdAt: daysAgo(2),
+            completedAt: null,
+          },
+          {
+            id: 'wrk_vc_2',
+            title: 'Quarterly Azure baseline audit',
+            clientName: 'Zorggroep Oost',
+            clientUbo: 'ubo_zorg_oost',
+            service: 'M365 Workplace',
+            hours: 12,
+            hourlyRate: 120,
+            outOfScope: false,
+            status: 'open',
+            sourceRef: 'project:q1-audit',
+            createdAt: daysAgo(5),
+            completedAt: null,
+          },
+        ],
+        invoices: [
+          {
+            id: 'inv_vc_1',
+            counterpartyName: 'Gemeente Deventer',
+            counterpartyUbo: 'ubo_gem_deventer',
+            service: 'M365 Workplace Migration',
+            amount: 9400,
+            status: 'sent',
+            bankReconciled: false,
+            credited: false,
+            sourceRef: 'ledger:inv-2026-104',
+            createdAt: daysAgo(6),
+            paidAt: null,
+          },
+          {
+            id: 'inv_vc_2',
+            counterpartyName: 'Zorggroep Oost',
+            counterpartyUbo: 'ubo_zorg_oost',
+            service: 'M365 Workplace',
+            amount: 6800,
+            status: 'paid',
+            bankReconciled: true,
+            credited: false,
+            sourceRef: 'ledger:inv-2026-091',
+            createdAt: daysAgo(18),
+            paidAt: daysAgo(12),
+          },
+        ],
+        capacitySlots: [
+          {
+            id: 'cap_vc_1',
+            kind: 'surplus',
+            resourceName: 'Cloud Workplace Team',
+            title: 'M365 & Intune engineers available',
+            hours: 64,
+            weekStart: 10,
+            weekEnd: 18,
+            remoteOk: true,
+            createdAt: daysAgo(1),
+          },
+        ],
+        contacts: [
+          { id: 'rel_vc_1', name: 'IJssel Cyber Defense', email: 'ops@ijsselcyber.example', role: 'security partner', notes: 'Previously delivered ISO audits', createdAt: daysAgo(30) },
+          { id: 'rel_vc_2', name: 'Zorggroep Oost', email: 'it@zorggroepoost.example', role: 'client', notes: '28 paid monthly invoices', createdAt: daysAgo(90) },
+        ],
         demands: [
           {
             id: 'dem_vc_1',
@@ -56,7 +149,7 @@ export function createSeedState() {
             weekEnd: 18,
             region: 'Gelderland / NL',
             remoteOk: true,
-            sourceRef: 'planning:q1-roster',
+            sourceRef: 'capacity:cap_vc_1',
             observedAt: daysAgo(1),
             expiresAt: daysFromNow(40),
             status: 'confirmed',
@@ -102,7 +195,39 @@ export function createSeedState() {
         autonomyLevel: 1,
         approvedActions: 12,
         coldQuotaUsed: 0,
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
         dismissedCardIds: [],
+        workItems: [
+          {
+            id: 'wrk_ic_1',
+            title: 'NIS2 gap assessment follow-up',
+            clientName: 'Gemeente Zwolle',
+            clientUbo: 'ubo_gem_zwolle',
+            service: 'NIS2 SIEM',
+            hours: 14,
+            hourlyRate: 140,
+            outOfScope: true,
+            status: 'open',
+            sourceRef: 'work:nis2-zwolle',
+            createdAt: daysAgo(3),
+            completedAt: null,
+          },
+        ],
+        invoices: [],
+        capacitySlots: [
+          {
+            id: 'cap_ic_1',
+            kind: 'surplus',
+            resourceName: 'SOC Tier-2 Analysts',
+            title: '24/7 SOC onboarding slots',
+            hours: 48,
+            weekStart: 11,
+            weekEnd: 17,
+            remoteOk: true,
+            createdAt: daysAgo(1),
+          },
+        ],
+        contacts: [],
         demands: [
           {
             id: 'dem_ic_1',
@@ -169,7 +294,24 @@ export function createSeedState() {
         autonomyLevel: 0,
         approvedActions: 2,
         coldQuotaUsed: 0,
+        installedModules: ['quiet-door', 'ledger', 'capacity', 'network', 'autonomy'],
         dismissedCardIds: [],
+        workItems: [],
+        invoices: [],
+        capacitySlots: [
+          {
+            id: 'cap_tr_1',
+            kind: 'surplus',
+            resourceName: '5-Axis CNC Night Shift',
+            title: 'Idle hygienic RVS stainless welding & CNC',
+            hours: 120,
+            weekStart: 10,
+            weekEnd: 16,
+            remoteOk: false,
+            createdAt: daysAgo(1),
+          },
+        ],
+        contacts: [],
         demands: [
           {
             id: 'dem_tr_1',
@@ -198,7 +340,7 @@ export function createSeedState() {
             weekEnd: 16,
             region: 'Twente / NL',
             remoteOk: false,
-            sourceRef: 'erp:machine-schedule',
+            sourceRef: 'capacity:cap_tr_1',
             observedAt: daysAgo(1),
             expiresAt: daysFromNow(30),
             status: 'confirmed',
@@ -232,7 +374,12 @@ export function createSeedState() {
         autonomyLevel: 0,
         approvedActions: 3,
         coldQuotaUsed: 0,
+        installedModules: ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'],
         dismissedCardIds: [],
+        workItems: [],
+        invoices: [],
+        capacitySlots: [],
+        contacts: [],
         demands: [
           {
             id: 'dem_bd_1',
@@ -287,7 +434,12 @@ export function createSeedState() {
         autonomyLevel: 1,
         approvedActions: 8,
         coldQuotaUsed: 0,
+        installedModules: ['quiet-door', 'ledger', 'capacity', 'network', 'autonomy'],
         dismissedCardIds: [],
+        workItems: [],
+        invoices: [],
+        capacitySlots: [],
+        contacts: [],
         demands: [],
         supplies: [
           {
@@ -366,13 +518,19 @@ export function createSeedState() {
     ],
     replyLinks: [],
   };
+
+  for (const c of state.companies) ensureCompanyCollections(c);
+  return state;
 }
 
 export function loadState(dataPath = DEFAULT_DATA_PATH) {
   try {
     if (fs.existsSync(dataPath)) {
       const raw = fs.readFileSync(dataPath, 'utf8');
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      parsed.eventLog = parsed.eventLog || [];
+      for (const c of parsed.companies || []) ensureCompanyCollections(c);
+      return parsed;
     }
   } catch {
     // Fall through to clean seed state if file is unreadable

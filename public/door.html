@@ -66,13 +66,26 @@
       });
       const receipt = await res.json();
       document.getElementById('doorForm').style.display = 'none';
-      document.getElementById('receiptArea').innerHTML = `
-        <div class="receipt-box">
-          <strong>${receipt.message}</strong>
-          <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink-muted);">Reference: ${receipt.reference}</p>
-          <p style="margin:12px 0 0;"><a class="btn primary" href="${receipt.claimFrontDoorUrl}">Claim your own Quiet Front Door</a></p>
-        </div>
-      `;
+      const box = document.createElement('div');
+      box.className = 'receipt-box';
+      const strong = document.createElement('strong');
+      strong.textContent = receipt.message;
+      const ref = document.createElement('p');
+      ref.style.margin = '8px 0 0';
+      ref.style.fontSize = '12.5px';
+      ref.style.color = 'var(--ink-muted)';
+      ref.textContent = `Reference: ${receipt.reference}`;
+      const pLink = document.createElement('p');
+      pLink.style.margin = '12px 0 0';
+      const a = document.createElement('a');
+      a.className = 'btn primary';
+      a.href = receipt.claimFrontDoorUrl;
+      a.textContent = 'Claim your own Quiet Front Door';
+      pLink.appendChild(a);
+      box.append(strong, ref, pLink);
+      const area = document.getElementById('receiptArea');
+      area.innerHTML = '';
+      area.appendChild(box);
     });
   </script>
 </body>

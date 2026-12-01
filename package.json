@@ -1,6 +1,6 @@
 {
   "name": "substrate-economy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Move sales and marketing to the backend of the internet, the inbox, and the phone line.",
   "type": "module",
   "main": "src/server.js",

@@ -1,5 +1,5 @@
-// Substrate HTTP Server & Open Protocol Endpoints
-// Zero-dependency Node.js server: REST API + Quiet Front Door + 1-Click Reply + /.well-known/substrate.json
+// Substrate HTTP Server: Unified Kernel + Modular System Tree + Open Protocol Endpoints
+// Zero-dependency Node.js server.
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,6 +18,12 @@ import {
   receiveColdInbound,
   submitOneClickReply,
 } from './engine.js';
+import { ensureCompanyCollections } from './kernel/graph.js';
+import { createSubstrateRuntime } from './modules/index.js';
+import { completeWorkItem, createWorkItem } from './modules/work.js';
+import { createInvoice, reconcileInvoice } from './modules/ledger.js';
+import { logCapacitySlot } from './modules/capacity.js';
+import { addRelation } from './modules/relations.js';
 import { projectNetwork2D } from './vector.js';
 import { DEFAULT_DATA_PATH, loadState, saveState } from './store.js';
 
@@ -82,13 +88,15 @@ function slugify(name) {
     .slice(0, 36) || createId('door');
 }
 
-function buildNetworkGraph(state) {
-  const nodes = projectNetwork2D(state.companies);
+function buildNetworkGraph(state, registry) {
+  const networkCompanies = state.companies.filter((c) => registry.isInstalled(c, 'network'));
+  const nodes = projectNetwork2D(networkCompanies);
   const edges = [];
   const seenSynergy = new Set();
+  const netState = { ...state, companies: networkCompanies };
 
-  for (const company of state.companies) {
-    const matches = findDemandSupplyMatches(company, state).slice(0, 2);
+  for (const company of networkCompanies) {
+    const matches = findDemandSupplyMatches(company, netState).slice(0, 2);
     for (const m of matches) {
       edges.push({
         kind: 'demand_supply',
@@ -99,7 +107,7 @@ function buildNetworkGraph(state) {
       });
     }
 
-    const synergies = findSynergyMatches(company, state).slice(0, 1);
+    const synergies = findSynergyMatches(company, netState).slice(0, 1);
     for (const s of synergies) {
       const key = [company.id, s.partnerId].sort().join(':');
       if (seenSynergy.has(key)) continue;
@@ -114,7 +122,7 @@ function buildNetworkGraph(state) {
     }
   }
 
-  for (const mm of evaluateDoubleBlindMandates(state)) {
+  for (const mm of evaluateDoubleBlindMandates(netState)) {
     edges.push({
       kind: 'double_blind',
       from: mm.parties[0].companyId,
@@ -129,6 +137,7 @@ function buildNetworkGraph(state) {
 
 export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
   let state = loadState(dataPath);
+  const { bus, registry } = createSubstrateRuntime();
 
   const persist = () => saveState(state, dataPath);
 
@@ -140,16 +149,25 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
     try {
       // Open Federation Discovery Manifest
       if (method === 'GET' && pathname === '/.well-known/substrate.json') {
+        const publicDoors = state.companies.filter((c) => registry.isInstalled(c, 'quiet-door'));
         return sendJson(res, 200, {
-          protocol: 'substrate/0.1',
-          description: 'Quiet backend commerce representation and discovery node',
+          protocol: 'substrate/0.2',
+          architecture: 'unified-kernel-modular-tree',
+          description: 'Unified modular company kernel + quiet backend commerce discovery node',
+          modulesAvailable: registry.listCatalog().map((m) => ({
+            id: m.id,
+            name: m.name,
+            replaces: m.replaces,
+            requires: m.requires,
+          })),
           principles: [
+            'one unified company root, modularly installable branches',
             'zero-leak neutral inbound receipts',
             'placement is never for sale',
             'earned UBO-grouped quota',
             'no cross-tenant supplier price leakage',
           ],
-          doors: state.companies.map((c) => ({
+          doors: publicDoors.map((c) => ({
             slug: c.slug,
             name: c.name,
             sector: c.sector,
@@ -164,6 +182,8 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
       if (method === 'GET' && pathname === '/api/state') {
         const activeId = url.searchParams.get('companyId') || state.companies[0]?.id;
         const active = state.companies.find((c) => c.id === activeId) || state.companies[0];
+        if (active) ensureCompanyCollections(active);
+
         const companiesSummary = state.companies.map((c) => ({
           id: c.id,
           slug: c.slug,
@@ -171,31 +191,39 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           sector: c.sector,
           region: c.region,
           certifications: c.certifications || [],
+          installedModules: c.installedModules || [],
           autonomyLevel: c.autonomyLevel || 0,
           approvedActions: c.approvedActions || 0,
           quota: computeEarnedQuota(c, state.companies),
           proofSummary: computeRepeatProofSummary(c, state.companies),
         }));
 
-        const cards = active ? generateMorningCards(active, state) : [];
+        const networkOn = active && registry.isInstalled(active, 'network');
+        const scopedState = networkOn ? state : { ...state, companies: active ? [active] : [], mandates: [] };
+        const cards = active ? generateMorningCards(active, scopedState) : [];
         const inbound = active ? (state.inboundLog || []).filter((e) => e.targetId === active.id).slice(0, 12) : [];
         const replyLinks = active ? (state.replyLinks || []).filter((l) => l.fromCompanyId === active.id).slice(0, 10) : [];
         const ownMandates = active ? (state.mandates || []).filter((m) => m.companyId === active.id) : [];
+        const events = active
+          ? (state.eventLog || []).filter((e) => !e.companyId || e.companyId === active.id).slice(0, 15)
+          : [];
 
         return sendJson(res, 200, {
           activeCompany: active,
           activeQuota: active ? computeEarnedQuota(active, state.companies) : null,
           activeProofSummary: active ? computeRepeatProofSummary(active, state.companies) : null,
+          modules: registry.listCatalog(active),
           companies: companiesSummary,
           cards,
           inbound,
           replyLinks,
           ownMandates,
-          graph: buildNetworkGraph(state),
+          events,
+          graph: buildNetworkGraph(state, registry),
         });
       }
 
-      // Create / claim a new company node (zero-config 2-minute onboarding)
+      // Create / claim a new company node (zero-config modular onboarding)
       if (method === 'POST' && pathname === '/api/companies') {
         const body = await readJsonBody(req);
         const name = String(body.name || '').trim();
@@ -206,7 +234,11 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           slug = `${slug}-${Math.floor(Math.random() * 900 + 100)}`;
         }
 
-        const company = {
+        const requestedModules = Array.isArray(body.installedModules) && body.installedModules.length > 0
+          ? body.installedModules
+          : ['quiet-door', 'ledger', 'work', 'capacity', 'relations', 'network', 'autonomy'];
+
+        const company = ensureCompanyCollections({
           id: createId('cmp'),
           slug,
           name,
@@ -218,14 +250,12 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           autonomyLevel: 0,
           approvedActions: 0,
           coldQuotaUsed: 0,
-          dismissedCardIds: [],
-          demands: [],
-          supplies: [],
-          spends: [],
-          proofs: [],
-          internalAlerts: [],
-          privateTruths: [],
-        };
+          installedModules: [],
+        });
+
+        for (const modId of requestedModules) {
+          registry.install(company, modId);
+        }
 
         state.companies.push(company);
         if (body.initialFootprint) {
@@ -235,6 +265,104 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
         return sendJson(res, 201, { company });
       }
 
+      // Modular System Tree: List / Install / Uninstall per company
+      const modListMatch = pathname.match(/^\/api\/companies\/([^/]+)\/modules$/);
+      if (method === 'GET' && modListMatch) {
+        const company = state.companies.find((c) => c.id === modListMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        return sendJson(res, 200, { modules: registry.listCatalog(company) });
+      }
+
+      const modInstallMatch = pathname.match(/^\/api\/companies\/([^/]+)\/modules\/install$/);
+      if (method === 'POST' && modInstallMatch) {
+        const company = state.companies.find((c) => c.id === modInstallMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = registry.install(company, body.moduleId);
+        bus.emit('system.module_installed', {
+          companyId: company.id,
+          summary: `Installed module(s): ${result.added.join(', ') || body.moduleId}`,
+        }, { state, registry });
+        persist();
+        return sendJson(res, 200, { ...result, modules: registry.listCatalog(company) });
+      }
+
+      const modUninstallMatch = pathname.match(/^\/api\/companies\/([^/]+)\/modules\/uninstall$/);
+      if (method === 'POST' && modUninstallMatch) {
+        const company = state.companies.find((c) => c.id === modUninstallMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = registry.uninstall(company, body.moduleId);
+        bus.emit('system.module_uninstalled', {
+          companyId: company.id,
+          summary: `Uninstalled module: ${body.moduleId}`,
+        }, { state, registry });
+        persist();
+        return sendJson(res, 200, { ...result, modules: registry.listCatalog(company) });
+      }
+
+      // Module: Work (create & complete -> auto-triggers Ledger on out-of-scope hours!)
+      const workCreateMatch = pathname.match(/^\/api\/companies\/([^/]+)\/work$/);
+      if (method === 'POST' && workCreateMatch) {
+        const company = state.companies.find((c) => c.id === workCreateMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = createWorkItem(company, body, { bus, state, registry });
+        persist();
+        return sendJson(res, 201, result);
+      }
+
+      const workCompleteMatch = pathname.match(/^\/api\/companies\/([^/]+)\/work\/([^/]+)\/complete$/);
+      if (method === 'POST' && workCompleteMatch) {
+        const company = state.companies.find((c) => c.id === workCompleteMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const result = completeWorkItem(company, workCompleteMatch[2], { bus, state, registry });
+        persist();
+        return sendJson(res, 200, result);
+      }
+
+      // Module: Ledger (create invoice & bank-reconcile -> auto-triggers Network verified proof + quota!)
+      const invCreateMatch = pathname.match(/^\/api\/companies\/([^/]+)\/invoices$/);
+      if (method === 'POST' && invCreateMatch) {
+        const company = state.companies.find((c) => c.id === invCreateMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = createInvoice(company, body, { registry });
+        persist();
+        return sendJson(res, 201, result);
+      }
+
+      const invReconcileMatch = pathname.match(/^\/api\/companies\/([^/]+)\/invoices\/([^/]+)\/reconcile$/);
+      if (method === 'POST' && invReconcileMatch) {
+        const company = state.companies.find((c) => c.id === invReconcileMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const result = reconcileInvoice(company, invReconcileMatch[2], { bus, state, registry });
+        persist();
+        return sendJson(res, 200, result);
+      }
+
+      // Module: Capacity (log idle hours or shortage -> auto-updates Vector Space & Morning Cards!)
+      const capCreateMatch = pathname.match(/^\/api\/companies\/([^/]+)\/capacity$/);
+      if (method === 'POST' && capCreateMatch) {
+        const company = state.companies.find((c) => c.id === capCreateMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = logCapacitySlot(company, body, { bus, state, registry });
+        persist();
+        return sendJson(res, 201, result);
+      }
+
+      // Module: Relations
+      const relCreateMatch = pathname.match(/^\/api\/companies\/([^/]+)\/relations$/);
+      if (method === 'POST' && relCreateMatch) {
+        const company = state.companies.find((c) => c.id === relCreateMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        const body = await readJsonBody(req);
+        const result = addRelation(company, body, { registry });
+        persist();
+        return sendJson(res, 201, result);
+      }
+
       // Ingest raw footprint (email, invoice snippet, capacity note, or raw owner truth)
       const ingestMatch = pathname.match(/^\/api\/companies\/([^/]+)\/ingest$/);
       if (method === 'POST' && ingestMatch) {
@@ -242,6 +370,10 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
         if (!company) return sendJson(res, 404, { error: 'Company not found' });
         const body = await readJsonBody(req);
         const result = ingestRawFootprint(company, body);
+        bus.emit('kernel.footprint_ingested', {
+          companyId: company.id,
+          summary: `Ingested ${result.created.length} signal(s) from ${body.sourceType || 'owner_note'}`,
+        }, { state, registry });
         persist();
         return sendJson(res, 201, result);
       }
@@ -269,8 +401,9 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
 
         company.dismissedCardIds = company.dismissedCardIds || [];
         let replyLink = null;
+        const alreadyDismissed = company.dismissedCardIds.includes(cardId);
 
-        if (decision === 'yes') {
+        if (decision === 'yes' && !alreadyDismissed) {
           company.approvedActions = (company.approvedActions || 0) + 1;
           if (body.targetCompanyName) {
             replyLink = createReplyLink(state, {
@@ -283,7 +416,7 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
             });
           }
           company.dismissedCardIds.push(cardId);
-        } else if (decision === 'no') {
+        } else if (decision === 'no' && !alreadyDismissed) {
           company.dismissedCardIds.push(cardId);
         }
 
@@ -322,9 +455,11 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
       const apiDoorMatch = pathname.match(/^\/api\/door\/([^/]+)$/);
       if (apiDoorMatch) {
         const slug = apiDoorMatch[1];
+        const target = state.companies.find((c) => c.slug === slug);
+        if (!target || !registry.isInstalled(target, 'quiet-door')) {
+          return sendJson(res, 404, { error: 'Front door not active' });
+        }
         if (method === 'GET') {
-          const target = state.companies.find((c) => c.slug === slug);
-          if (!target) return sendJson(res, 404, { error: 'Front door not found' });
           return sendJson(res, 200, {
             slug: target.slug,
             name: target.name,
@@ -336,6 +471,10 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           const body = await readJsonBody(req);
           const result = receiveColdInbound(state, slug, body);
           if (!result.ok) return sendJson(res, result.statusCode, { error: result.error });
+          bus.emit('door.inbound_received', {
+            companyId: target.id,
+            summary: `Quiet Front Door processed inbound submission (${result.receipt.reference})`,
+          }, { state, registry });
           persist();
           return sendJson(res, result.statusCode, result.receipt);
         }
@@ -354,13 +493,37 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH } = {}) {
           const body = await readJsonBody(req);
           const updated = submitOneClickReply(state, token, body);
           if (!updated) return sendJson(res, 404, { error: 'Reply link not found' });
+
+          let effects = [];
+          if (updated.reply?.choice === 'yes') {
+            const fromCompany = state.companies.find((c) => c.id === updated.fromCompanyId);
+            if (fromCompany) {
+              const cascade = bus.emit('relations.partner_confirmed', {
+                companyId: fromCompany.id,
+                company: fromCompany,
+                link: updated,
+                summary: `Partner ${updated.toCompanyName} confirmed "${updated.subject}" via 1-click reply`,
+              }, { state, registry });
+              effects = cascade.effects;
+            }
+          }
+
           persist();
           return sendJson(res, 200, {
             link: updated,
+            effects,
             claimMessage: 'Answered in seconds with zero account. Claim your own Substrate quiet front door in 2 minutes.',
             claimUrl: '/?claim=1',
           });
         }
+      }
+
+      // Export entire company graph in open schema (anti-lock-in invariant)
+      const exportMatch = pathname.match(/^\/api\/companies\/([^/]+)\/export$/);
+      if (method === 'GET' && exportMatch) {
+        const company = state.companies.find((c) => c.id === exportMatch[1]);
+        if (!company) return sendJson(res, 404, { error: 'Company not found' });
+        return sendJson(res, 200, { exportedAt: new Date().toISOString(), schema: 'substrate/0.2', company });
       }
 
       // Reset demo data cleanly

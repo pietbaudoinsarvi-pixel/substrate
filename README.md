@@ -138,6 +138,20 @@ Every cold email or cold call from the old world becomes fuel for the new one. A
 
 ---
 
+## One Root, Modular System Tree
+
+Every company today runs 10 to 25 disconnected tools (CRM, Jira, accounting, spreadsheets, email, outreach) that do not share one source of truth. Substrate unifies them into **one modular tree on a single Kernel**:
+
+* **`quiet-door`** (replaces cold email filters, contact forms, screening)
+* **`ledger`** (replaces invoicing, bank reconciliation, own-data spend alerts)
+* **`work`** (replaces Jira, Linear, Asana, ticketing)
+* **`capacity`** (replaces shift rosters, planning, machine schedules)
+* **`relations`** (replaces CRM and PDF quotes with 1-click partner links)
+* **`network`** (replaces cold outbound, B2B marketplaces, and M&A brokers via the 3-layer Vector Space)
+* **`autonomy`** (replaces noisy dashboards with at most 3 calm morning cards + earned autonomy)
+
+Install only the branches you need today; add more in one click as you grow. Because they all share one root and one Event Bus, completing out-of-scope work automatically drafts an invoice, reconciling payment updates verified network proof, and logging capacity refreshes backend matching in milliseconds. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full tree diagram.
+
 ## Vector Space Architecture (Why Not a Rigid Alphabet)
 
 Hand-built commerce languages (like EDI or 5,000-code industry taxonomies) go stale as soon as the real economy invents something new. Substrate instead uses a **three-layer funnel** with a vector space at its heart:

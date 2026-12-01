@@ -1,4 +1,4 @@
-// Substrate Quiet UI Controller
+// Substrate Quiet UI Controller: Unified Kernel + Modular System Tree
 
 let appState = null;
 let activeCompanyId = null;
@@ -14,7 +14,7 @@ function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3200);
+  setTimeout(() => el.classList.remove('show'), 3600);
 }
 
 function escapeHtml(str) {
@@ -23,6 +23,10 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function isModuleOn(id) {
+  return Boolean(appState?.activeCompany?.installedModules?.includes(id));
 }
 
 async function api(path, options = {}) {
@@ -46,7 +50,6 @@ function renderAll() {
   const c = appState.activeCompany;
   if (!c) return;
 
-  // Company selector
   const select = document.getElementById('companySelect');
   select.innerHTML = appState.companies
     .map((item) => `<option value="${item.id}" ${item.id === c.id ? 'selected' : ''}>${escapeHtml(item.name)}</option>`)
@@ -55,10 +58,13 @@ function renderAll() {
   const doorUrl = `${window.location.origin}/door/${c.slug}`;
   document.getElementById('openDoorBtn').href = `/door/${c.slug}`;
   document.getElementById('visitDoorLink').href = `/door/${c.slug}`;
+  document.getElementById('exportGraphLink').href = `/api/companies/${c.id}/export`;
   document.getElementById('signatureSnippet').textContent =
     `No cold calls or sales emails. Talk to our Substrate agent: ${doorUrl}`;
 
   renderMorningView(c);
+  renderSystemTree(c);
+  renderOperations(c);
   renderMyceliumGraph();
   renderRepresentation(c);
   renderInboundLog();
@@ -70,8 +76,13 @@ function renderMorningView(c) {
   const q = appState.activeQuota;
   const p = appState.activeProofSummary;
   const filteredNoise = appState.inbound.filter((e) => e.internalVerdict !== 'surfaced_fit').length;
+  const activeModCount = (c.installedModules || []).length;
 
   document.getElementById('statsRow').innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Active Modules</div>
+      <div class="stat-value">${activeModCount} / ${appState.modules.length}</div>
+    </div>
     <div class="stat">
       <div class="stat-label">Verified Repeat Payers</div>
       <div class="stat-value">${p.repeatPayers}</div>
@@ -83,10 +94,6 @@ function renderMorningView(c) {
     <div class="stat">
       <div class="stat-label">Cold Noise Filtered</div>
       <div class="stat-value">${filteredNoise}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Approved Actions</div>
-      <div class="stat-value">${c.approvedActions || 0}</div>
     </div>
   `;
 
@@ -153,7 +160,6 @@ function renderMorningView(c) {
     });
   });
 
-  // 1-Click Outbound Reply Links
   const rlBox = document.getElementById('replyLinksBox');
   const rlList = document.getElementById('replyLinksList');
   if (appState.replyLinks && appState.replyLinks.length > 0) {
@@ -173,7 +179,6 @@ function renderMorningView(c) {
     rlBox.style.display = 'none';
   }
 
-  // Autonomy ladder
   const ladder = document.getElementById('autonomyLadder');
   ladder.innerHTML = AUTONOMY_RUNGS.map((r) => `
     <div class="rung ${c.autonomyLevel === r.level ? 'active' : ''}" data-level="${r.level}">
@@ -194,6 +199,157 @@ function renderMorningView(c) {
   });
 }
 
+function renderSystemTree(c) {
+  const grid = document.getElementById('moduleTreeGrid');
+  grid.innerHTML = (appState.modules || [])
+    .map((m) => `
+      <article class="card">
+        <span class="badge ${m.installed ? '' : 'amber'}">${m.installed ? 'Installed' : 'Available'} | ${escapeHtml(m.category)}</span>
+        <h3>${escapeHtml(m.name)}</h3>
+        <p>${escapeHtml(m.description)}</p>
+        <div>
+          ${(m.replaces || []).map((r) => `<span class="pill">Replaces ${escapeHtml(r)}</span>`).join('')}
+        </div>
+        ${(m.requires || []).length ? `<small style="color:var(--ink-muted);">Requires: ${escapeHtml(m.requires.join(', '))}</small>` : ''}
+        <div class="card-actions">
+          <button class="${m.installed ? '' : 'primary'}" data-mod-toggle="${escapeHtml(m.id)}" data-installed="${m.installed ? '1' : '0'}">
+            ${m.installed ? 'Uninstall branch' : 'Install branch'}
+          </button>
+        </div>
+      </article>
+    `)
+    .join('');
+
+  grid.querySelectorAll('button[data-mod-toggle]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const moduleId = btn.dataset.modToggle;
+      const installed = btn.dataset.installed === '1';
+      try {
+        await api(`/api/companies/${c.id}/modules/${installed ? 'uninstall' : 'install'}`, {
+          method: 'POST',
+          body: JSON.stringify({ moduleId }),
+        });
+        showToast(installed ? `Uninstalled "${moduleId}".` : `Installed "${moduleId}" (+ dependencies).`);
+        await refresh();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+
+  const evtList = document.getElementById('eventLogList');
+  const events = appState.events || [];
+  evtList.innerHTML = events.length
+    ? events
+        .map((e) => `
+          <div class="list-item">
+            <strong>${escapeHtml(e.summary)}</strong>
+            <small>${escapeHtml(e.type)} | ${new Date(e.at).toLocaleString()}</small>
+          </div>
+        `)
+        .join('')
+    : '<p style="font-size:13.5px;color:var(--ink-muted);">No kernel events yet.</p>';
+}
+
+function renderOperations(c) {
+  const workList = document.getElementById('workList');
+  const workForm = document.getElementById('workForm');
+  if (!isModuleOn('work')) {
+    workList.innerHTML = '<p style="font-size:13.5px;color:var(--ink-muted);">Module "work" is uninstalled. Enable it in System Tree in one click.</p>';
+    workForm.style.display = 'none';
+  } else {
+    workForm.style.display = 'flex';
+    workList.innerHTML = (c.workItems || []).length
+      ? c.workItems
+          .map((w) => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>${escapeHtml(w.title)}</strong>
+                <small>${escapeHtml(w.clientName)} | ${w.hours}h @ €${w.hourlyRate}/h ${w.outOfScope ? '| out-of-scope' : ''} | ${escapeHtml(w.status)}</small>
+              </div>
+              ${w.status !== 'done' ? `<button class="primary" data-complete-work="${escapeHtml(w.id)}">Complete</button>` : '<span class="pill">Done</span>'}
+            </div>
+          `)
+          .join('')
+      : '<p style="font-size:13.5px;color:var(--ink-muted);">No work items yet.</p>';
+
+    workList.querySelectorAll('button[data-complete-work]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const res = await api(`/api/companies/${c.id}/work/${btn.dataset.completeWork}/complete`, { method: 'POST' });
+          const ledgerEffect = (res.effects || []).find((e) => e.module === 'ledger');
+          showToast(
+            ledgerEffect
+              ? `Work done -> Ledger auto-drafted €${ledgerEffect.amount} invoice!`
+              : 'Work item completed.'
+          );
+          await refresh();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  const invList = document.getElementById('invoicesList');
+  const invForm = document.getElementById('invoiceForm');
+  if (!isModuleOn('ledger')) {
+    invList.innerHTML = '<p style="font-size:13.5px;color:var(--ink-muted);">Module "ledger" is uninstalled. Enable it in System Tree.</p>';
+    invForm.style.display = 'none';
+  } else {
+    invForm.style.display = 'flex';
+    invList.innerHTML = (c.invoices || []).length
+      ? c.invoices
+          .map((inv) => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong>€${Number(inv.amount).toLocaleString('en-US')} | ${escapeHtml(inv.counterpartyName)}</strong>
+                <small>${escapeHtml(inv.service)} | status: ${escapeHtml(inv.status)} | ${escapeHtml(inv.sourceRef || '')}</small>
+              </div>
+              ${!inv.bankReconciled ? `<button class="primary" data-reconcile-inv="${escapeHtml(inv.id)}">Bank Reconcile</button>` : '<span class="pill">Bank Verified</span>'}
+            </div>
+          `)
+          .join('')
+      : '<p style="font-size:13.5px;color:var(--ink-muted);">No invoices yet.</p>';
+
+    invList.querySelectorAll('button[data-reconcile-inv]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const res = await api(`/api/companies/${c.id}/invoices/${btn.dataset.reconcileInv}/reconcile`, { method: 'POST' });
+          const netEffect = (res.effects || []).find((e) => e.module === 'network');
+          showToast(
+            netEffect
+              ? 'Bank reconciled -> Verified proof & UBO quota updated in Network!'
+              : 'Invoice reconciled.'
+          );
+          await refresh();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  }
+
+  const capList = document.getElementById('capacityList');
+  const capForm = document.getElementById('capacityForm');
+  if (!isModuleOn('capacity')) {
+    capList.innerHTML = '<p style="font-size:13.5px;color:var(--ink-muted);">Module "capacity" is uninstalled. Enable it in System Tree.</p>';
+    capForm.style.display = 'none';
+  } else {
+    capForm.style.display = 'flex';
+    capList.innerHTML = (c.capacitySlots || []).length
+      ? c.capacitySlots
+          .map((s) => `
+            <div class="list-item">
+              <strong>[${escapeHtml(s.kind.toUpperCase())}] ${escapeHtml(s.resourceName)}: ${escapeHtml(s.title)}</strong>
+              <small>${s.hours}h | W${s.weekStart}-W${s.weekEnd}</small>
+            </div>
+          `)
+          .join('')
+      : '<p style="font-size:13.5px;color:var(--ink-muted);">No capacity slots logged yet.</p>';
+  }
+}
+
 function renderMyceliumGraph() {
   const svg = document.getElementById('myceliumSvg');
   const { nodes, edges } = appState.graph;
@@ -203,7 +359,6 @@ function renderMyceliumGraph() {
 
   let markup = '';
 
-  // Organic curved mycelium filaments
   for (const edge of edges) {
     const a = byId.get(edge.from);
     const b = byId.get(edge.to);
@@ -217,7 +372,6 @@ function renderMyceliumGraph() {
     markup += `<path d="M ${a.px} ${a.py} Q ${mx} ${my} ${b.px} ${b.py}" fill="none" stroke="${stroke}" stroke-opacity="0.82" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''} />`;
   }
 
-  // Company nodes
   for (const node of byId.values()) {
     const isActive = node.id === activeCompanyId;
     markup += `
@@ -238,7 +392,7 @@ function renderMyceliumGraph() {
       const related = edges.filter((e) => e.from === id || e.to === id);
       document.getElementById('graphDetailTitle').textContent = `${comp.name} (${comp.sector})`;
       document.getElementById('graphDetailBody').textContent =
-        `${comp.region} | ${comp.proofSummary.repeatPayers} verified repeat payers | ${related.length} active backend connections in vector space. Click "Switch here" in the top bar to view its calm morning cards.`;
+        `${comp.region} | ${comp.proofSummary.repeatPayers} verified repeat payers | ${comp.installedModules.length} installed modules | ${related.length} active backend connections.`;
     });
   });
 }
@@ -265,7 +419,7 @@ function renderRepresentation(c) {
     : '<p style="font-size:13.5px;color:var(--ink-muted);">No open demands detected yet.</p>';
 
   const proofsHtml = (c.proofs || [])
-    .slice(0, 5)
+    .slice(0, 6)
     .map((p) => `<span class="pill">Verified: ${escapeHtml(p.service)} (${p.invoiceCount} paid invoices)</span>`)
     .join('');
 
@@ -333,6 +487,71 @@ document.getElementById('copySignatureBtn').addEventListener('click', async () =
   const text = document.getElementById('signatureSnippet').textContent;
   await navigator.clipboard.writeText(text);
   showToast('Signature line copied.');
+});
+
+// Operations forms
+document.getElementById('workForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/api/companies/${activeCompanyId}/work`, {
+      method: 'POST',
+      body: JSON.stringify({
+        title: document.getElementById('workTitle').value,
+        clientName: document.getElementById('workClient').value,
+        hours: Number(document.getElementById('workHours').value),
+        hourlyRate: Number(document.getElementById('workRate').value),
+        outOfScope: document.getElementById('workOutOfScope').checked,
+      }),
+    });
+    document.getElementById('workTitle').value = '';
+    showToast('Work item added to unified root.');
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/api/companies/${activeCompanyId}/invoices`, {
+      method: 'POST',
+      body: JSON.stringify({
+        counterpartyName: document.getElementById('invCounterparty').value,
+        service: document.getElementById('invService').value,
+        amount: Number(document.getElementById('invAmount').value),
+      }),
+    });
+    document.getElementById('invCounterparty').value = '';
+    document.getElementById('invService').value = '';
+    showToast('Invoice created in Ledger.');
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('capacityForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/api/companies/${activeCompanyId}/capacity`, {
+      method: 'POST',
+      body: JSON.stringify({
+        kind: document.getElementById('capKind').value,
+        resourceName: document.getElementById('capResource').value,
+        title: document.getElementById('capTitle').value,
+        hours: Number(document.getElementById('capHours').value),
+        weekStart: Number(document.getElementById('capWeekStart').value),
+        weekEnd: Number(document.getElementById('capWeekEnd').value),
+      }),
+    });
+    document.getElementById('capResource').value = '';
+    document.getElementById('capTitle').value = '';
+    showToast('Capacity synced into vector space and morning cards.');
+    await refresh();
+  } catch (err) {
+    showToast(err.message);
+  }
 });
 
 // Ingest raw footprint
@@ -424,14 +643,13 @@ document.getElementById('claimForm').addEventListener('submit', async (e) => {
     activeCompanyId = res.company.id;
     modal.classList.remove('open');
     document.getElementById('claimForm').reset();
-    showToast(`Quiet Front Door created for ${res.company.name}.`);
+    showToast(`Substrate node created for ${res.company.name}.`);
     await refresh();
   } catch (err) {
     showToast(err.message);
   }
 });
 
-// Open claim modal automatically if arriving from a viral claim link (/?claim=1)
 if (new URLSearchParams(window.location.search).get('claim') === '1') {
   modal.classList.add('open');
 }

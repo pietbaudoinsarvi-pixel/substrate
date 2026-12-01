@@ -64,13 +64,21 @@
         });
         const data = await res.json();
         document.getElementById('replyControls').style.display = 'none';
-        document.getElementById('doneArea').innerHTML = `
-          <div class="receipt-box">
-            <strong>Reply recorded: "${data.link.reply.choice}".</strong>
-            <p style="margin:8px 0 12px;">${data.claimMessage}</p>
-            <a class="btn primary" href="${data.claimUrl}">Activate Substrate for your company (2 min)</a>
-          </div>
-        `;
+        const box = document.createElement('div');
+        box.className = 'receipt-box';
+        const title = document.createElement('strong');
+        title.textContent = `Reply recorded: "${data.link.reply.choice}".`;
+        const p = document.createElement('p');
+        p.style.margin = '8px 0 12px';
+        p.textContent = data.claimMessage;
+        const a = document.createElement('a');
+        a.className = 'btn primary';
+        a.href = data.claimUrl;
+        a.textContent = 'Activate Substrate for your company (2 min)';
+        box.append(title, p, a);
+        const done = document.getElementById('doneArea');
+        done.innerHTML = '';
+        done.appendChild(box);
       });
     });
   </script>
