@@ -918,8 +918,23 @@ document.getElementById('claimForm').addEventListener('submit', async (e) => {
   }
 });
 
+async function refreshLlmStatus() {
+  try {
+    const st = await api('/api/llm/status');
+    const pill = document.getElementById('llmStatusPill');
+    if (!pill) return;
+    pill.textContent =
+      st.mode === 'ollama_local'
+        ? `100% Local Ollama (${st.chatModel})`
+        : '100% Local-Only (Deterministic)';
+  } catch {
+    // Keep default local-only badge
+  }
+}
+
 if (new URLSearchParams(window.location.search).get('claim') === '1') {
   modal.classList.add('open');
 }
 
 refresh();
+refreshLlmStatus();

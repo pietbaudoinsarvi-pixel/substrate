@@ -104,31 +104,7 @@ export function embedLocal(text) {
 }
 
 export async function embedText(text) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (apiKey && process.env.SUBSTRATE_USE_REMOTE_EMBEDDINGS === '1') {
-    try {
-      const res = await fetch('https://api.openai.com/v1/embeddings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: 'text-embedding-3-small',
-          input: String(text || '').slice(0, 4000),
-          dimensions: DIMENSIONS,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data?.data?.[0]?.embedding)) {
-          return l2Normalize(data.data[0].embedding);
-        }
-      }
-    } catch {
-      // Fall back cleanly to local deterministic vector space
-    }
-  }
+  // 100% local-only by default: zero bytes leave localhost.
   return embedLocal(text);
 }
 

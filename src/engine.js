@@ -11,6 +11,7 @@ import {
   normalizeText,
   tokenize,
 } from './vector.js';
+import { extractFootprintWithOllama } from './kernel/local-llm.js';
 
 export const NEUTRAL_RECEIPT_MESSAGE =
   'Received by this company\'s Substrate front door. Proposals are evaluated privately in the backend. If there is a verified fit, a human will follow up.';
@@ -374,7 +375,87 @@ export function ingestRawFootprint(company, { sourceType = 'owner_note', rawText
     created.push({ kind: 'private_truth', item: note });
   }
 
-  return { created, exclusions, detectedWindow: detectedStart ? [detectedStart, detectedEnd] : null };
+  return { extractor: 'local_deterministic', created, exclusions, detectedWindow: detectedStart ? [detectedStart, detectedEnd] : null };
+}
+
+// Local-only LLM-upgraded ingestion: uses local Ollama (strict JSON schema) when running,
+// otherwise falls back seamlessly to local_deterministic with zero external API calls.
+export async function ingestRawFootprintAsync(company, payload, llmConfig = null) {
+  const clean = String(payload?.rawText || '').trim();
+  if (!clean) throw new Error('Empty footprint text');
+
+  const llmRes = await extractFootprintWithOllama(clean, llmConfig);
+  if (!llmRes) {
+    return ingestRawFootprint(company, payload);
+  }
+
+  const { extractor, parsed } = llmRes;
+  const nowIso = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString();
+  const sourceRef = `${payload.sourceType || 'owner_note'}:${hashContent(clean + nowIso)}`;
+  const weekStart = Number.isInteger(parsed.weekStart) ? parsed.weekStart : payload.weekStart || 10;
+  const weekEnd = Number.isInteger(parsed.weekEnd) ? parsed.weekEnd : payload.weekEnd || 16;
+  const created = [];
+
+  if (parsed.kind === 'supply' || parsed.kind === 'both') {
+    const item = {
+      id: createId('sup'),
+      title: parsed.title.slice(0, 96),
+      description: parsed.description || clean,
+      skills: (parsed.skills || []).slice(0, 10),
+      weekStart,
+      weekEnd,
+      region: company.region || 'NL',
+      remoteOk: Boolean(parsed.remoteOk),
+      sourceRef,
+      observedAt: nowIso,
+      expiresAt,
+      status: 'confirmed',
+    };
+    company.supplies.push(item);
+    created.push({ kind: 'supply', item });
+  }
+
+  if (parsed.kind === 'demand' || parsed.kind === 'both') {
+    const item = {
+      id: createId('dem'),
+      title: parsed.title.slice(0, 96),
+      description: parsed.description || clean,
+      skills: (parsed.skills || []).slice(0, 10),
+      exclude: parsed.exclude || [],
+      requiredCerts: parsed.requiredCerts || [],
+      weekStart,
+      weekEnd,
+      region: company.region || 'NL',
+      remoteOk: Boolean(parsed.remoteOk),
+      sourceRef,
+      observedAt: nowIso,
+      expiresAt,
+      status: 'hypothesis',
+    };
+    company.demands.push(item);
+    created.push({ kind: 'demand', item });
+  }
+
+  if (parsed.kind === 'private_truth') {
+    const note = {
+      id: createId('priv'),
+      text: clean,
+      sourceRef,
+      observedAt: nowIso,
+      visibility: 'private_only',
+    };
+    company.privateTruths = company.privateTruths || [];
+    company.privateTruths.push(note);
+    created.push({ kind: 'private_truth', item: note });
+  }
+
+  return {
+    extractor,
+    created,
+    exclusions: parsed.exclude || [],
+    detectedWindow: [weekStart, weekEnd],
+  };
 }
 
 // Quiet Front Door: accepts any cold proposal (from web, email, or phone transcript).

@@ -10,6 +10,7 @@
     "test": "node --test test/*.test.js",
     "sim": "node scripts/local-federation-sim.js",
     "bench": "node scripts/meetbank.js",
+    "bench:llm": "node scripts/bench-local-models.js",
     "verify": "npm test && npm run sim && npm run bench"
   },
   "keywords": [

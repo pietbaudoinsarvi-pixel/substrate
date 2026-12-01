@@ -55,3 +55,26 @@ PORT=3142 SUBSTRATE_DATA=./data/node-b.json npm start
 ```
 
 Now open `http://localhost:3141`, go to **Federation**, enter `http://localhost:3142`, and click **Discover Peer**. Node A fetches `http://localhost:3142/.well-known/substrate.json`, runs private vector matching locally, and lets you fire a real cross-node handshake directly to Node B's Quiet Front Door.
+
+---
+
+## 4. Run 100% Local Open-Weights LLMs on a 16 GB VRAM Laptop (Zero Cloud Calls)
+
+Substrate enforces a **local-only invariant** in `src/kernel/local-llm.js`: any non-loopback LLM host is blocked by default so private invoices, emails, and M&A truths never leave your machine.
+
+On a 16 GB VRAM machine with [Ollama](https://ollama.com):
+
+```bash
+ollama pull qwen3.5:9b
+ollama pull gemma4:12b
+ollama pull bge-m3
+
+# Compare installed local models head-to-head on Dutch & English extraction + negations:
+npm run bench:llm
+
+# Start Substrate using your winning local model:
+SUBSTRATE_CHAT_MODEL=qwen3.5:9b npm start
+```
+
+The top header badge switches automatically from `100% Local-Only (Deterministic)` to `100% Local Ollama (qwen3.5:9b)`.
+

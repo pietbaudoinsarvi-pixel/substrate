@@ -15,11 +15,13 @@ import {
   findSynergyMatches,
   generateMorningCards,
   ingestRawFootprint,
+  ingestRawFootprintAsync,
   receiveColdInbound,
   submitOneClickReply,
 } from './engine.js';
 import { ensureCompanyCollections } from './kernel/graph.js';
 import { assertActionAllowed, ensureSafetyGuard, resumeFromDeadman, triggerDeadmanStop } from './kernel/deadman.js';
+import { probeLocalOllama } from './kernel/local-llm.js';
 import { synthesizeIntentView } from './kernel/synthesizer.js';
 import { createSubstrateRuntime } from './modules/index.js';
 import { completeWorkItem, createWorkItem } from './modules/work.js';
@@ -395,16 +397,22 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH, initialSta
         return sendJson(res, 201, result);
       }
 
+      // Local-only LLM status probe (Ollama on 127.0.0.1 vs local deterministic fallback)
+      if (method === 'GET' && pathname === '/api/llm/status') {
+        const status = await probeLocalOllama();
+        return sendJson(res, 200, status);
+      }
+
       // Ingest raw footprint (email, invoice snippet, capacity note, or raw owner truth)
       const ingestMatch = pathname.match(/^\/api\/companies\/([^/]+)\/ingest$/);
       if (method === 'POST' && ingestMatch) {
         const company = state.companies.find((c) => c.id === ingestMatch[1]);
         if (!company) return sendJson(res, 404, { error: 'Company not found' });
         const body = await readJsonBody(req);
-        const result = ingestRawFootprint(company, body);
+        const result = await ingestRawFootprintAsync(company, body);
         bus.emit('kernel.footprint_ingested', {
           companyId: company.id,
-          summary: `Ingested ${result.created.length} signal(s) from ${body.sourceType || 'owner_note'}`,
+          summary: `Ingested ${result.created.length} signal(s) via ${result.extractor} (${body.sourceType || 'owner_note'})`,
         }, { state, registry });
         persist();
         return sendJson(res, 201, result);
