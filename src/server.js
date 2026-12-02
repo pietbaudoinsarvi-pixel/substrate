@@ -31,6 +31,9 @@ import { addRelation } from './modules/relations.js';
 import { discoverPeer, matchLocalDemandsAgainstPeers, sendFederatedHandshake } from './modules/federation.js';
 import { projectNetwork2D } from './vector.js';
 import { DEFAULT_DATA_PATH, loadState, saveState } from './store.js';
+import { DossierRoot } from './werkbank/books.js';
+import { analyzeDossier, generateOverdrachtsblad, generateTweedeKeerStrook } from './werkbank/analyzer.js';
+import { DEMO_DOSSIERS, materializeDemoDossier } from './werkbank/demos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
@@ -653,6 +656,142 @@ export function createSubstrateServer({ dataPath = DEFAULT_DATA_PATH, initialSta
         const company = state.companies.find((c) => c.id === exportMatch[1]);
         if (!company) return sendJson(res, 404, { error: 'Company not found' });
         return sendJson(res, 200, { exportedAt: new Date().toISOString(), schema: 'substrate/0.2', company });
+      }
+
+      // =========================================================================
+      // SPORT 1: DE STILLE WERKBANK & DRIE BOEKEN (Stukken / Bron / Mandaat / Gevolg)
+      // =========================================================================
+      const werkbankBaseDir = path.join(path.dirname(dataPath), 'werkbank-dossiers');
+
+      if (method === 'GET' && pathname === '/api/werkbank/dossiers') {
+        fs.mkdirSync(werkbankBaseDir, { recursive: true });
+        const existingIds = fs
+          .readdirSync(werkbankBaseDir, { withFileTypes: true })
+          .filter((d) => d.isDirectory())
+          .map((d) => d.name)
+          .sort();
+        return sendJson(res, 200, {
+          baseDir: werkbankBaseDir,
+          existingIds,
+          demos: DEMO_DOSSIERS.map(({ id, title, sector, description }) => ({ id, title, sector, description })),
+        });
+      }
+
+      const wbDemoMatch = pathname.match(/^\/api\/werkbank\/demos\/([a-z0-9_-]+)$/);
+      if (method === 'POST' && wbDemoMatch) {
+        const result = materializeDemoDossier(werkbankBaseDir, wbDemoMatch[1]);
+        const stateSnap = result.root.reconstruct();
+        const manifest = result.root.verifyManifest();
+        return sendJson(res, 200, {
+          dossierId: result.spec.id,
+          title: result.spec.title,
+          analysis: result.analysis,
+          reconstruct: stateSnap,
+          manifest,
+        });
+      }
+
+      const wbGetMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)$/);
+      if (method === 'GET' && wbGetMatch) {
+        const dir = path.join(werkbankBaseDir, wbGetMatch[1]);
+        if (!fs.existsSync(dir)) return sendJson(res, 404, { error: 'Dossier niet gevonden' });
+        const q = url.searchParams.get('q') || '';
+        const root = new DossierRoot(dir, wbGetMatch[1]);
+        const analysis = analyzeDossier(dir, q);
+        const stateSnap = root.reconstruct();
+        const manifest = root.verifyManifest();
+        const werkbladPath = path.join(dir, 'Werkblad.txt');
+        const werkblad = fs.existsSync(werkbladPath) ? fs.readFileSync(werkbladPath, 'utf8') : '';
+        return sendJson(res, 200, { dossierId: wbGetMatch[1], analysis, reconstruct: stateSnap, manifest, werkblad });
+      }
+
+      const wbStukMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)\/stuk$/);
+      if (method === 'POST' && wbStukMatch) {
+        const body = await readJsonBody(req);
+        const dir = path.join(werkbankBaseDir, wbStukMatch[1]);
+        const root = new DossierRoot(dir, wbStukMatch[1]);
+        const filename = String(body.filename || `stuk-${Date.now()}.txt`).trim();
+        const content = String(body.content || '');
+        if (!content.trim()) return sendJson(res, 400, { error: 'Bestandsinhoud mag niet leeg zijn' });
+        const stuk = root.addStuk(filename, content);
+        const analysis = analyzeDossier(dir, body.query || '');
+        return sendJson(res, 201, { stuk: { filename: stuk.filename, sha256: stuk.sha256 }, analysis });
+      }
+
+      const wbNoteMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)\/note$/);
+      if (method === 'POST' && wbNoteMatch) {
+        const body = await readJsonBody(req);
+        const dir = path.join(werkbankBaseDir, wbNoteMatch[1]);
+        const root = new DossierRoot(dir, wbNoteMatch[1]);
+        const note = root.appendBron({
+          title: body.title || 'Vakmens-waarneming',
+          literalQuote: String(body.text || '').trim(),
+          author: body.author || 'Vakmens op locatie',
+          membrane: body.membrane === 'intern' ? 'intern' : 'gedeeld',
+          subject: body.subject || 'locatie',
+        });
+        const analysis = analyzeDossier(dir);
+        return sendJson(res, 201, { bron: note, analysis });
+      }
+
+      const wbReopenMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)\/reopen$/);
+      if (method === 'POST' && wbReopenMatch) {
+        const body = await readJsonBody(req);
+        const dir = path.join(werkbankBaseDir, wbReopenMatch[1]);
+        const root = new DossierRoot(dir, wbReopenMatch[1]);
+        const bron = root.appendBron({
+          title: body.title || 'Nieuwe waarneming ter plekke',
+          literalQuote: String(body.observation || '').trim(),
+          author: body.author || 'Uitvoerder ter plekke',
+          membrane: 'gedeeld',
+          subject: body.workPart || 'algemeen',
+        });
+        const gevolg = root.appendGevolg({
+          title: body.title || 'Gerichte heropening',
+          action: 'heropend',
+          workPart: body.workPart || 'algemeen',
+          affectsAssumption: String(body.assumption || '').trim(),
+          assumptionVerdict: body.verdict || 'weerlegd',
+          supportingBronIds: [bron.id],
+          author: body.author || 'Uitvoerder ter plekke',
+          summary: String(body.observation || '').trim(),
+        });
+        const analysis = analyzeDossier(dir);
+        return sendJson(res, 201, { bron, gevolg, analysis, reconstruct: root.reconstruct() });
+      }
+
+      const wbBladMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)\/overdrachtsblad$/);
+      if (method === 'POST' && wbBladMatch) {
+        const body = await readJsonBody(req);
+        const dir = path.join(werkbankBaseDir, wbBladMatch[1]);
+        const blad = generateOverdrachtsblad(dir, body || {});
+        const strook = body.includeStrook
+          ? generateTweedeKeerStrook({
+              senderName: body.senderName || 'Piet Hoveniers BV',
+              iban: body.iban || 'NL91ABNA0417164300',
+              amountEur: body.amountEur || 1250,
+              reference: blad.code,
+              secondTimeNote: body.secondTimeNote,
+              replyEmail: body.replyEmail,
+            })
+          : null;
+        return sendJson(res, 200, { blad, strook });
+      }
+
+      const wbDeleteCacheMatch = pathname.match(/^\/api\/werkbank\/dossiers\/([a-z0-9_-]+)\/verwijderproef$/);
+      if (method === 'POST' && wbDeleteCacheMatch) {
+        const dir = path.join(werkbankBaseDir, wbDeleteCacheMatch[1]);
+        if (!fs.existsSync(dir)) return sendJson(res, 404, { error: 'Dossier niet gevonden' });
+        const root = new DossierRoot(dir, wbDeleteCacheMatch[1]);
+        root.clearCache();
+        const reconstructed = root.reconstruct();
+        const manifest = root.verifyManifest();
+        return sendJson(res, 200, {
+          cacheDeleted: !reconstructed.hasCache,
+          manifest,
+          reconstructed,
+          passed: !reconstructed.hasCache && manifest.valid,
+        });
       }
 
       // Reset demo data cleanly

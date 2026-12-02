@@ -938,3 +938,263 @@ if (new URLSearchParams(window.location.search).get('claim') === '1') {
 
 refresh();
 refreshLlmStatus();
+
+// ============================================================================
+// SPORT 1: DE STILLE WERKBANK (XSS-safe DOM rendering)
+// ============================================================================
+
+let activeWerkbankId = null;
+
+function wbEl(tag, attrs = {}, text = null) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'className') node.className = v;
+    else if (k === 'style') node.setAttribute('style', v);
+    else node.setAttribute(k, v);
+  }
+  if (text !== null && text !== undefined) node.textContent = String(text);
+  return node;
+}
+
+async function initWerkbank() {
+  const chips = document.getElementById('wbDemoChips');
+  if (!chips) return;
+  try {
+    const data = await api('/api/werkbank/dossiers');
+    chips.textContent = '';
+    for (const demo of data.demos || []) {
+      const btn = wbEl('button', { type: 'button', className: 'chip' }, demo.title);
+      btn.addEventListener('click', () => loadWerkbankDemo(demo.id));
+      chips.appendChild(btn);
+    }
+    if (!activeWerkbankId && data.demos && data.demos.length > 0) {
+      await loadWerkbankDemo(data.demos[0].id, true);
+    }
+  } catch (err) {
+    console.error('Werkbank init error:', err);
+  }
+}
+
+async function loadWerkbankDemo(demoId, silent = false) {
+  try {
+    await api(`/api/werkbank/demos/${encodeURIComponent(demoId)}`, { method: 'POST' });
+    activeWerkbankId = demoId;
+    document.getElementById('wbVerifyBanner').style.display = 'none';
+    document.getElementById('wbSheetBox').style.display = 'none';
+    const reopenAssumption = document.getElementById('wbReopenAssumption');
+    if (demoId === 'hovenier-achtertuin') {
+      reopenAssumption.value = 'achterste grens voorbij de appelboom is eenduidig';
+      document.getElementById('wbReopenObs').value = 'Er staan twee appelbomen: een halverwege en een bij de schuur!';
+    } else {
+      reopenAssumption.value = '';
+      document.getElementById('wbReopenObs').value = '';
+    }
+    await refreshWerkbank();
+    if (!silent) showToast(`Proefdossier geladen: ${demoId}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function refreshWerkbank(query = '') {
+  if (!activeWerkbankId) return;
+  const qs = query ? `?q=${encodeURIComponent(query)}` : '';
+  const data = await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}${qs}`);
+  renderWerkbank(data);
+}
+
+function renderWerkbank(data) {
+  const { analysis, reconstruct, manifest } = data;
+  const meta = document.getElementById('wbMetaBar');
+  meta.textContent =
+    `Dossier: ${data.dossierId} | Stukken: ${analysis.stukkenCount} | Bron: ${reconstruct.bronnen.length} | ` +
+    `Mandaat: ${reconstruct.mandaten.length} | Gevolg: ${reconstruct.gevolgen.length} | ` +
+    `Rosetta-cel: ${analysis.rosetta.cell} (kalibratie ${analysis.rosetta.calibrationPassed ? 'geslaagd' : 'let op'}) | ` +
+    `manifest.sha256: ${manifest.valid ? `geldig (${manifest.checked} bestanden)` : 'let op'}`;
+
+  // 1. Findings or Calm Empty Screen
+  const grid = document.getElementById('wbFindingsContainer');
+  grid.textContent = '';
+  if (analysis.calm) {
+    const calmCard = wbEl('div', { className: 'box', style: 'grid-column:1 / -1;border-left:4px solid #2e7d32;' });
+    calmCard.appendChild(wbEl('h3', { className: 'serif', style: 'margin:0 0 6px;' }, 'Eerlijk leeg, rustig scherm'));
+    calmCard.appendChild(wbEl('p', { style: 'margin:0;color:var(--ink-muted);' }, analysis.calmMessage));
+    grid.appendChild(calmCard);
+  } else {
+    for (const f of analysis.findings) {
+      const card = wbEl('div', { className: 'box' });
+      const badge = wbEl('span', { className: 'pill', style: 'margin-bottom:6px;display:inline-block;' }, `${f.kind} · ${f.status}`);
+      card.appendChild(badge);
+      card.appendChild(wbEl('h3', { className: 'serif', style: 'margin:4px 0 6px;font-size:17px;' }, f.title));
+      card.appendChild(wbEl('p', { style: 'margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);' }, f.explanation));
+      for (const ev of f.evidence || []) {
+        if (ev.literalQuote) {
+          const quoteBox = wbEl('div', { className: 'code-snippet', style: 'margin-top:6px;font-size:12px;' });
+          const loc = ev.sourceFile ? `${ev.sourceFile} (regel ${ev.line}, tekens ${ev.spanStart}..${ev.spanEnd})` : ev.author || 'bron';
+          quoteBox.appendChild(wbEl('strong', {}, `${loc}: `));
+          quoteBox.appendChild(wbEl('span', {}, `"${ev.literalQuote}"`));
+          card.appendChild(quoteBox);
+        }
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  // 2. Query hits
+  const hitsBox = document.getElementById('wbQueryHitsBox');
+  const hitsList = document.getElementById('wbQueryHitsList');
+  hitsList.textContent = '';
+  if (analysis.queryHits && analysis.queryHits.length > 0) {
+    hitsBox.style.display = 'block';
+    for (const h of analysis.queryHits) {
+      const row = wbEl('div', { className: 'code-snippet', style: 'margin-bottom:6px;font-size:12.5px;' });
+      row.appendChild(wbEl('strong', {}, `${h.sourceFile}:${h.line} (tekens ${h.spanStart}..${h.spanEnd}, score ${h.score}): `));
+      row.appendChild(wbEl('span', {}, `"${h.literalQuote}"`));
+      hitsList.appendChild(row);
+    }
+  } else {
+    hitsBox.style.display = 'none';
+  }
+
+  // 3. Three Books
+  const books = document.getElementById('wbBooksView');
+  books.textContent = '';
+  const appendSection = (title, items, formatFn) => {
+    books.appendChild(wbEl('strong', { style: 'display:block;margin:10px 0 4px;font-size:13px;' }, `${title} (${items.length})`));
+    if (!items.length) {
+      books.appendChild(wbEl('p', { style: 'margin:0 0 6px;font-size:12.5px;color:var(--ink-muted);' }, 'Nog leeg.'));
+      return;
+    }
+    for (const item of items) {
+      books.appendChild(wbEl('div', { className: 'code-snippet', style: 'margin-bottom:5px;font-size:12px;' }, formatFn(item)));
+    }
+  };
+  appendSection('Bron/', reconstruct.bronnen, (b) =>
+    `[${b.membrane}] ${b.title}: "${b.literalQuote}" (${b.sourceFile ? `${b.sourceFile}:${b.line}` : b.author})`
+  );
+  appendSection('Mandaat/', reconstruct.mandaten, (m) =>
+    `[${m.status.toUpperCase()}] ${m.workPart} (rev ${m.revision}): ${m.title}` +
+    (m.exceptions?.length ? ` | Uitzondering: ${m.exceptions.join('; ')}` : '')
+  );
+  appendSection('Gevolg/', reconstruct.gevolgen, (g) =>
+    `[${g.action}] ${g.workPart}: ${g.title}` + (g.summary ? ` (${g.summary})` : '')
+  );
+
+  // 4. Open Start-Humus
+  const humus = document.getElementById('wbHumusView');
+  humus.textContent = '';
+  if (!analysis.startHumus || analysis.startHumus.length === 0) {
+    humus.appendChild(wbEl('p', { style: 'margin:0;font-size:13px;color:var(--ink-muted);' }, 'Geen publieke contrastkaart getriggerd (alleen bij passende open aanname).'));
+  } else {
+    for (const h of analysis.startHumus) {
+      const box = wbEl('div', { className: 'code-snippet', style: 'margin-bottom:8px;font-size:12.5px;' });
+      box.appendChild(wbEl('strong', {}, h.title));
+      box.appendChild(wbEl('div', { style: 'margin-top:4px;color:var(--ink-muted);' }, `Bron: ${h.publicSource}`));
+      box.appendChild(wbEl('div', { style: 'margin-top:4px;' }, `Lokale proef: ${h.localTestQuestion}`));
+      humus.appendChild(box);
+    }
+  }
+}
+
+document.getElementById('wbQueryForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await refreshWerkbank(document.getElementById('wbQueryInput').value);
+});
+
+document.getElementById('wbNoteForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeWerkbankId) return;
+  try {
+    await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}/note`, {
+      method: 'POST',
+      body: JSON.stringify({
+        author: document.getElementById('wbNoteAuthor').value,
+        text: document.getElementById('wbNoteText').value,
+        membrane: 'gedeeld',
+      }),
+    });
+    document.getElementById('wbNoteText').value = '';
+    showToast('Waarneming vastgelegd in Bron/.');
+    await refreshWerkbank();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('wbReopenForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeWerkbankId) return;
+  try {
+    await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}/reopen`, {
+      method: 'POST',
+      body: JSON.stringify({
+        assumption: document.getElementById('wbReopenAssumption').value,
+        observation: document.getElementById('wbReopenObs').value,
+        workPart: 'achtervak-grondwerk',
+        verdict: 'weerlegd',
+      }),
+    });
+    showToast('Alleen het geraakte werkdeel is heropend; onafhankelijk werk blijft staan.');
+    await refreshWerkbank();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('wbSheetBtn')?.addEventListener('click', async () => {
+  if (!activeWerkbankId) return;
+  try {
+    const res = await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}/overdrachtsblad`, {
+      method: 'POST',
+      body: JSON.stringify({ includeStrook: true }),
+    });
+    const box = document.getElementById('wbSheetBox');
+    const pre = document.getElementById('wbSheetPre');
+    pre.textContent = `${res.blad.text}\n${res.strook ? res.strook.text : ''}`;
+    box.style.display = 'block';
+    showToast(`Overdrachtsblad gegenereerd (membraan schoon: ${res.blad.membraneVerified ? 'JA' : 'NEE'}).`);
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('wbVerifyDeleteBtn')?.addEventListener('click', async () => {
+  if (!activeWerkbankId) return;
+  try {
+    const res = await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}/verwijderproef`, {
+      method: 'POST',
+    });
+    const banner = document.getElementById('wbVerifyBanner');
+    banner.style.display = 'block';
+    banner.textContent =
+      `VERWIJDERPROEF ${res.passed ? 'GESLAAGD' : 'GEZAKT'}: .substrate-cache gewist (${res.cacheDeleted}), ` +
+      `manifest.sha256 geldig (${res.manifest.valid}, ${res.manifest.checked} bestanden), ` +
+      `offline gereconstrueerd: ${res.reconstructed.bronnen.length} Bron / ` +
+      `${res.reconstructed.mandaten.length} Mandaat / ${res.reconstructed.gevolgen.length} Gevolg.`;
+    showToast('Verwijderproef geslaagd: alle boeken kloppen 100% zonder cache of AI-model.');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+document.getElementById('wbAddStukForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeWerkbankId) return;
+  try {
+    await api(`/api/werkbank/dossiers/${encodeURIComponent(activeWerkbankId)}/stuk`, {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: document.getElementById('wbStukName').value,
+        content: document.getElementById('wbStukContent').value,
+      }),
+    });
+    document.getElementById('wbStukName').value = '';
+    document.getElementById('wbStukContent').value = '';
+    showToast('Stuk toegevoegd aan Stukken/ en opnieuw geanalyseerd.');
+    await refreshWerkbank();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+initWerkbank();

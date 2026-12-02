@@ -11,6 +11,7 @@
     "sim": "node scripts/local-federation-sim.js",
     "bench": "node scripts/meetbank.js",
     "bench:llm": "node scripts/bench-local-models.js",
+    "werkbank": "node scripts/werkbank-cli.js",
     "verify": "npm test && npm run sim && npm run bench"
   },
   "keywords": [

@@ -3,3 +3,7 @@ data/
 .env
 *.log
 .DS_Store
+training/data/
+training/output/
+__pycache__/
+media/

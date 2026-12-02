@@ -48,6 +48,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="active" data-tab="morning">Morning View (Max 3)</button>
+      <button data-tab="werkbank">Stille Werkbank (Sport 1)</button>
       <button data-tab="tree">System Tree (Modules)</button>
       <button data-tab="operations">Operations (1 Root)</button>
       <button data-tab="mycelium">Mycelium Vector Space</button>
@@ -82,6 +83,83 @@
           Your agent starts by filtering noise and preparing calm cards. Autonomy only moves up when you explicitly choose it.
         </p>
         <div class="ladder" id="autonomyLadder"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: SPORT 1 - DE STILLE WERKBANK & DRIE BOEKEN -->
+    <section id="tab-werkbank" class="panel">
+      <div class="section-intro">
+        <div>
+          <h2 class="serif">Sport 1: De Stille Werkbank &amp; Drie Boeken</h2>
+          <p>
+            Open een klusmap in vijf minuten zonder formulieren. Alle waarheid leeft in open bestanden
+            (<code>Stukken/</code>, <code>Bron/</code>, <code>Mandaat/</code>, <code>Gevolg/</code>),
+            terwijl <code>.substrate-cache/</code> altijd volledig weg mag.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="wbVerifyDeleteBtn" class="btn">Verwijderproef (.substrate-cache wissen)</button>
+          <button type="button" id="wbSheetBtn" class="primary">Genereer Overdrachtsblad (Membraan)</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <strong style="font-size:13.5px;">Kies een proefdossier (1 klik, direct op eigen schijf):</strong>
+        <div id="wbDemoChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+        <form id="wbQueryForm" class="intent-row" style="margin-top:12px;">
+          <input id="wbQueryInput" placeholder="Stel een werkvraag (tweesporig: vectoren + exacte verwijzingen, bijv. keerring 42 mm of achtervak)..." />
+          <button type="submit" class="btn">Zoek met bronspanne</button>
+        </form>
+        <div id="wbMetaBar" style="margin-top:10px;font-size:12.5px;color:var(--ink-muted);"></div>
+      </div>
+
+      <div id="wbVerifyBanner" class="box" style="display:none;"></div>
+
+      <div id="wbFindingsContainer" class="cards-grid"></div>
+
+      <div id="wbQueryHitsBox" class="box" style="display:none;">
+        <h3 class="serif" style="margin:0 0 8px;">Tweesporige bronvondsten</h3>
+        <div id="wbQueryHitsList"></div>
+      </div>
+
+      <div class="split">
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Drie Boeken (Bron / Mandaat / Gevolg)</h3>
+          <div id="wbBooksView"></div>
+        </div>
+
+        <div class="box">
+          <h3 class="serif" style="margin:0 0 8px;">Open Start-Humus &amp; Acties op de werkbank</h3>
+          <div id="wbHumusView"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <form id="wbNoteForm" class="form-stack">
+            <strong style="font-size:13px;">Kennis uit het hoofd toevoegen aan Bron/</strong>
+            <input id="wbNoteAuthor" placeholder="Auteur (bijv. Hovenier of Monteur)" value="Vakmens op locatie" />
+            <input id="wbNoteText" placeholder="Eén zin (bijv. Achtervak is het stuk voorbij de appelboom)" required />
+            <button type="submit" class="btn">Leg vast in Bron/</button>
+          </form>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <form id="wbReopenForm" class="form-stack">
+            <strong style="font-size:13px;">Gerichte heropening (Gevolg/)</strong>
+            <input id="wbReopenAssumption" placeholder="Geraakte aanname (bijv. achterste grens voorbij de appelboom is eenduidig)" />
+            <input id="wbReopenObs" placeholder="Nieuwe waarneming (bijv. Er staan twee appelbomen!)" required />
+            <button type="submit" class="danger">Heropen precies dit werkdeel</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="box" id="wbSheetBox" style="display:none;">
+        <h3 class="serif" style="margin:0 0 8px;">Zelfstandig Overdrachtsblad &amp; Tweede-Keer-Strook (Membraan)</h3>
+        <pre id="wbSheetPre" class="code-snippet" style="white-space:pre-wrap;overflow-x:auto;"></pre>
+      </div>
+
+      <div class="box">
+        <h3 class="serif" style="margin:0 0 8px;">Voeg een los bestand toe aan Stukken/</h3>
+        <form id="wbAddStukForm" class="form-stack">
+          <input id="wbStukName" placeholder="Bestandsnaam (bijv. tekening-C-pomp-P17.txt of mail-klant.txt)" required />
+          <textarea id="wbStukContent" rows="3" placeholder="Plak tekst uit mail, offerte, factuur of tekening..." required></textarea>
+          <button type="submit" class="btn">Voeg toe aan Stukken/ en analyseer opnieuw</button>
+        </form>
       </div>
     </section>
 
