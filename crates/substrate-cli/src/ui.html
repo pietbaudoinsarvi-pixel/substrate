@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Substrate · De Stille Werkbank (Rust)</title>
+  <style>
+    :root { --bg:#0B0E14; --panel:#111723; --border:rgba(148,163,184,.2); --gold:#E8B86D; --cyan:#5EEAD4; --emerald:#4ADE80; --amber:#F59E0B; --ink:#F1F5F9; --muted:#94A3B8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; line-height:1.5; }
+    header { padding:18px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    h1 { margin:0; font-size:20px; color:var(--gold); letter-spacing:-.01em; }
+    .sub { color:var(--muted); font-size:13px; }
+    .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    button { background:#182132; color:var(--ink); border:1px solid var(--border); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; }
+    button:hover { border-color:var(--cyan); color:var(--cyan); }
+    button.primary { background:rgba(94,234,212,.14); border-color:var(--cyan); color:var(--cyan); }
+    main { padding:20px 28px; max-width:1440px; margin:0 auto; }
+    /* Anti-chatbotgrens uit TECHNIEKLADDER.md: exact 4 vaste schermplekken, geen proza-chatvak! */
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .pane { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; min-height:260px; }
+    .pane h2 { margin:0 0 10px; font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--gold); }
+    .pane.cyan h2 { color:var(--cyan); }
+    .pane.emerald h2 { color:var(--emerald); }
+    .pane.amber h2 { color:var(--amber); }
+    .item { background:rgba(15,23,42,.7); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+    .item code { color:var(--cyan); font-size:12px; }
+    .badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted); margin-right:6px; }
+    .badge.ok { border-color:var(--emerald); color:var(--emerald); }
+    .badge.warn { border-color:var(--amber); color:var(--amber); }
+    pre { white-space:pre-wrap; font-size:13px; background:#070A10; padding:12px; border-radius:8px; border:1px solid var(--border); color:var(--ink); margin:8px 0 0; }
+    .calm { color:var(--emerald); font-size:15px; padding:14px; border:1px dashed rgba(74,222,128,.4); border-radius:8px; }
+    .search { display:flex; gap:8px; margin-bottom:16px; }
+    .search input { flex:1; background:#111723; border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--ink); font-size:14px; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Substrate · De Stille Werkbank (Rust)</h1>
+    <div class="sub">100% open source · lokale drie boeken · nul proza-chatvak · Sport 1 t/m 7</div>
+  </div>
+  <div class="bar" id="demos"></div>
+</header>
+<main>
+  <div class="search">
+    <input id="q" placeholder="Tweesporig zoeken in actief dossier (bijv. 42 mm, keerring, appelboom)..." />
+    <button class="primary" id="btnSearch">Zoek met bronspanne</button>
+    <button id="btnVerify">Draai 7-Sporten Bewijsbank</button>
+  </div>
+  <div class="grid">
+    <section class="pane">
+      <h2>1. Bron &amp; Werkbank-Vondsten</h2>
+      <div id="pane-bron">Kies bovenaan een proefdossier om te starten.</div>
+    </section>
+    <section class="pane cyan">
+      <h2>2. Letterlijke Bronspannes (UTF-8)</h2>
+      <div id="pane-spans">Alleen mechanisch geverifieerde citaten met bestandsnaam, regel en bytebereik.</div>
+    </section>
+    <section class="pane emerald">
+      <h2>3. Openbaar Sjabloon &amp; Start-Humus</h2>
+      <div id="pane-sjabloon">Open contrastkaarten en Membraan klasse 1 zonder interne marges.</div>
+    </section>
+    <section class="pane amber">
+      <h2>4. Lege Sluiting &amp; 7-Sporten Bewijsbank</h2>
+      <div id="pane-sluiting">Eerlijk leeg tot een mens bekrachtigt, of toont binaire proefuitslagen.</div>
+    </section>
+  </div>
+</main>
+<script>
+let currentDemo = null;
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function loadDemos(){
+  const demos = await fetch('/api/demos').then(r=>r.json());
+  const bar = document.getElementById('demos');
+  bar.innerHTML = '';
+  for(const d of demos){
+    const b = document.createElement('button');
+    b.textContent = d.id;
+    b.title = d.title;
+    b.onclick = () => runDemo(d.id);
+    bar.appendChild(b);
+  }
+}
+
+async function runDemo(id, query=''){
+  currentDemo = id;
+  const qs = query ? '?q=' + encodeURIComponent(query) : '';
+  const data = await fetch('/api/demos/' + encodeURIComponent(id) + qs).then(r=>r.json());
+  const a = data.analysis;
+
+  const bron = document.getElementById('pane-bron');
+  if(a.calm){
+    bron.innerHTML = `<div class="calm">${esc(a.calm_message)}</div>`;
+  } else {
+    bron.innerHTML = a.findings.map(f=>`
+      <div class="item">
+        <span class="badge warn">${esc(f.kind)}</span>
+        <span class="badge">${esc(f.status)}</span>
+        <strong>${esc(f.title)}</strong>
+        <div>${esc(f.explanation)}</div>
+      </div>`).join('');
+  }
+
+  const spans = document.getElementById('pane-spans');
+  const allSpans = [];
+  for(const f of a.findings){ for(const e of f.evidence) allSpans.push(e); }
+  for(const h of a.query_hits){ allSpans.push(h.span); }
+  spans.innerHTML = allSpans.length
+    ? allSpans.map(s=>`<div class="item"><code>${esc(s.source_file)} · regel ${s.line} · bytes ${s.start_byte}..${s.end_byte}</code><div>"${esc(s.literal_quote)}"</div></div>`).join('')
+    : '<div class="sub">Geen open spannes op dit moment.</div>';
+
+  const sj = document.getElementById('pane-sjabloon');
+  let sjHtml = a.start_humus.map(h=>`
+    <div class="item">
+      <span class="badge ok">Start-Humus</span><strong>${esc(h.title)}</strong>
+      <div class="sub">Bron: ${esc(h.public_source)}</div>
+      <div>Lokale proefvraag: ${esc(h.local_test_question)}</div>
+    </div>`).join('');
+  if(data.overdrachtsblad){
+    sjHtml += `<pre>${esc(data.overdrachtsblad)}</pre>`;
+  }
+  sj.innerHTML = sjHtml || '<div class="sub">Geen extra humuskaart geraakt in dit dossier.</div>';
+
+  const sl = document.getElementById('pane-sluiting');
+  sl.innerHTML = `<div class="item"><span class="badge ok">manifest.sha256: ${data.manifest.valid ? 'GELDIG' : 'FOUT'}</span>
+    <span class="badge ok">Rosetta: ${a.rosetta.passed_all ? '4/4 OK' : 'FOUT'}</span>
+    <div>Gecontroleerde bestanden: ${data.manifest.checked_files}. Werkdelen: ${Object.keys(data.state.work_parts).length}.</div>
+    <div class="sub">Sluiting blijft leeg tot een mens expliciet bevestigt.</div></div>`;
+}
+
+document.getElementById('btnSearch').onclick = () => {
+  if(currentDemo) runDemo(currentDemo, document.getElementById('q').value);
+};
+document.getElementById('btnVerify').onclick = async () => {
+  const res = await fetch('/api/verify-all').then(r=>r.json());
+  const sl = document.getElementById('pane-sluiting');
+  sl.innerHTML = res.checks.map(c=>`
+    <div class="item">
+      <span class="badge ${c.passed?'ok':'warn'}">${c.passed?'GESLAAGD':'GEZAKT'}</span>
+      <strong>${esc(c.sport)}</strong>: ${esc(c.summary)}
+    </div>`).join('');
+};
+
+loadDemos().then(() => runDemo('pomp-p17-revisie'));
+</script>
+</body>
+</html>

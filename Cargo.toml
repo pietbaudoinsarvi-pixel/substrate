@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/substrate-core", "crates/substrate-cli"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.2.0"
+
+[profile.dev]
+overflow-checks = true
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+overflow-checks = true

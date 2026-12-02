@@ -1,0 +1,16 @@
+[package]
+name = "substrate-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "substrate"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+substrate-core = { path = "../substrate-core" }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }

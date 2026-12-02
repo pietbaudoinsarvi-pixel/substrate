@@ -1,194 +1,108 @@
 # Substrate
 
-**Move sales and marketing to the backend of the internet, the inbox, and the phone line.**
+**Move coordination, verification, and matching into a quiet, open backend beneath the surface.**
 
 > In a forest, trees do not shout advertisements at each other through the air. They do not make cold calls. Beneath the ground, mycelium moves nutrients, surpluses, and signals silently through the substrate, straight to where they are needed. Above the ground, the forest is quiet.
 
-Our economy works the exact opposite way.
-
-When you start a company, you spend weeks spamming inboxes and making cold calls. Talking is insanely slow for transferring information: a few kilobytes per minute. You burn hours on calls and emails just to discover 95% of the time that there is no fit. Meanwhile, everyone on the receiving end drowns in noise, puts up walls, and misses the products, partners, and opportunities that would actually help them.
-
-With AI, this can be **100,000x better**.
-
----
-
-## Why Substrate exists
-
-Two goals that reinforce each other:
-
-1. **Free people from repetitive, mechanical work** so they can focus on the phenomenon of life itself: building, craft, thinking, and real human contact.
-2. **Make the economy operate at an exponentially higher level** by removing friction, idle capacity, and blind spots across the web, the inbox, and the phone line.
+Our economy works the exact opposite way. Companies drown in noisy inboxes, disconnected spreadsheets, version conflicts, and cold outreach, while real capacity, surpluses, and trustworthy matches remain invisible.
 
 The best technology disappears into the basement so the surface of life gets quiet again.
 
 ---
 
-## The Old World vs. Substrate
+## The Core Insight: Truth Behind a Membrane
 
-Today, discovery happens over the slowest, noisiest channels on earth: human ears and human inboxes. Substrate moves discovery, filtering, and matching underground, where agents operate in milliseconds.
+Why do real companies hide idle capacity, shortages, cost structures, or succession plans behind polished marketing copy? Not primarily out of human pride, but because of **information leak costs**: today there is only one switch in the economy. Either something is **fully public** (where competitors poach your team, buyers squeeze your margins, and spammers flood your inbox), or it is **locked inside one head or spreadsheet** (safe, but invisible to every genuine match).
 
-```mermaid
-flowchart LR
-    subgraph OLD["Today: The Noisy Frontend"]
-        direction TB
-        S1["Startup or Supplier"] -->|"Cold emails, cold calls, loud ads (few kB/min)"| W1["Walls and Gatekeepers"]
-        W1 -->|"95% noise, wasted weeks"| B1["Overwhelmed Company"]
-        W1 -.->|"Good matches get blocked too"| X1["Missed Opportunity"]
-    end
+Substrate introduces a **Membrane** (selective permeability without leakage):
+* **Inside your local books:** real documents, exact measurements, internal margins, idle hours, and honest constraints stay strictly on your own disk.
+* **Across the membrane (Klasse 1):** only verified, filtered handover facts, explicit exceptions, and open assumptions cross the boundary. Internal pricing and strategy never leak.
 
-    subgraph NEW["Substrate: The Quiet Backend"]
-        direction TB
-        S2["Company A Agent"] <-->|"Millisecond handshake (private and verified)"| M["Substrate Layer"]
-        M <-->|"Only real matches surface"| B2["Company B Agent"]
-        M -->|"Calm signal"| H["Two Humans Talk (only when it truly fits)"]
-    end
-```
+When truth stops being punished by the market, accurate company representations finally become possible, turning idle machines, empty trucks, open specialist hours, and craft partnerships into quiet, verifiable matches.
 
 ---
 
-## The Core Insight: Represent Demand, Not Just Supply
+## How It Spreads Without a Sales Team
 
-Everyone tries to solve commerce from the supply side: better websites, better pitches, better outbound tools. That only creates more noise.
+A system built to eliminate noisy cold outreach cannot rely on cold outreach to grow. Adoption rides on real day-to-day work, with **zero network effect required on day one**:
 
-**The real bottleneck is accurately representing demand and the company itself in information technology.**
-
-When a company has an accurate, living representation in the backend, supply finds demand automatically. Nobody has to fill out a static profile or write marketing copy.
-
-```mermaid
-flowchart TD
-    subgraph SOURCES["Real Footprints (Zero Forms)"]
-        F1["Invoices and Payments: what you truly buy and deliver"]
-        F2["Email and Requests: what customers ask for and where work stalls"]
-        F3["Planning and Capacity: upcoming shortages and idle hours"]
-        F4["Raw Owner Truth: honest goals told privately to your agent"]
-    end
-
-    F1 --> AGENT
-    F2 --> AGENT
-    F3 --> AGENT
-    F4 --> AGENT
-
-    AGENT["Your Private Company Agent"] -->|"Keeps internals private"| MIRROR["Living Company Representation"]
-
-    MIRROR --> D1["Day-1 Solo Value: quiet inbox, quiet phone, internal blind spots"]
-    MIRROR --> D2["Quiet Backend Discovery: only verified matches surface to you"]
-```
-
-### Why raw honesty finally works
-People are embarrassed to admit weaknesses, idle capacity, or exit plans to other humans. They do not want to post *"we have three engineers sitting on the bench next month"* or *"I want to sell my company in two years"* on LinkedIn.
-
-People do **not** feel that embarrassment toward a private machine that does not judge and does not gossip. A quiet backend unlocks the honest layer of the economy that human pride and caution keep hidden.
+1. **Day-1 Solo Value (Sport 1: The Quiet Workbench):** One craftsperson or SME points Substrate at a local project folder on their own disk. It catches measurement conflicts (`40 mm` vs. `42 mm`, while recognizing `4 cm == 40 mm`), missing decisive attachments, open exceptions, and quoted email history, staying completely silent when a dossier is clean.
+2. **Account-Free Handover Spreads Across Real Partners (Sport 2: Klasse 1 Overdrachtsblad):** When you send a clear, standalone handover sheet to a subcontractor, machine operator, or supplier, **the recipient needs no account and installs nothing**. They read the exact agreement and assumptions on paper or phone and can reply in 15 seconds using one return code (*"there are two apple trees in the excavation zone"*). That single frictionless interaction spreads Substrate along existing lines of real trust.
+3. **Quiet Front Door Turns Noise Into Signal:** Incoming unknown requests hit a neutral boundary that filters on real fit and leaks nothing back to senders, turning old-world outreach into clean structured handoffs.
+4. **Reverse Pull:** Once serious buyers and craft teams work quietly through open, verifiable dossiers, good suppliers plug into the same open format naturally, without ads, rankings, or sales teams.
 
 ---
 
-## Beyond Sales: An Economic Mycelium Layer
+## Quick Start (Rust Workspace, Primary Implementation)
 
-Once companies are accurately represented as information entities, customer-supplier matching is only the first layer. The exact same substrate unlocks connections that humans could never find manually:
-
-```mermaid
-flowchart LR
-    REP["Accurate Company Representations"] --> L1["1. Demand and Supply: verified matches replace cold outreach"]
-    REP --> L2["2. Idle Capacity: surplus hours, machines, and space meet shortages"]
-    REP --> L3["3. Unexplored Partnerships: complementary companies team up"]
-    REP --> L4["4. Succession and M&A: hidden synergies surface safely"]
-    L3 --> L5["5. Liquid Coalitions: teams form, deliver, settle, and dissolve"]
-    L4 --> L5
-```
-
-In 1937, economist Ronald Coase showed that large companies exist mainly because finding, trusting, and contracting outside partners is slow and expensive. When an AI backend drops that friction by orders of magnitude, the economy becomes far more liquid:
-
-* Small, brilliant teams can plug directly into global production, capacity, and demand without hiring armies of sales reps and middle managers.
-* Physical capacity (idle machines, empty trucks, open specialist hours) stops going to waste simply because nobody knew it was available.
-* Mergers and partnerships happen because real, proven work already showed that 1 + 1 equals 3.
-
----
-
-## Five Principles That Keep It Clean
-
-Most B2B networks die in one of two ways: they drown in spam, or they turn into ad auctions and price-squeezing tools that good suppliers boycott. Substrate is designed around five hard principles:
-
-1. **Zero forms, day-one solo value.** Nobody joins an empty network. The agent must make your inbox, phone line, and business clearer on day one, even if nobody else uses it yet.
-2. **Proof from deeds, not pitches.** Repeated, paid relationships without disputes beat slick websites, ads, and fake five-star reviews.
-3. **Silent on the outside (no information leaks).** Cold senders always receive the exact same neutral confirmation, independent of any internal match. Competitors cannot probe your agent to discover your strategy or vulnerabilities.
-4. **No race to the bottom.** Placement is never for sale, and the network never leaks one supplier's prices to another to squeeze margins. Agents match on fit, availability, and proven delivery; humans or their agents agree on price directly.
-5. **Earned autonomy.** On day one, the agent only filters noise and prepares a few calm proposals (Yes / No / Later). Only after it proves itself repeatedly can the owner raise its autonomy step by step.
-
----
-
-## How It Grows Without Sales
-
-A project built to kill cold outreach cannot rely on cold outreach to grow. Distribution has to be built into the loop itself:
-
-```mermaid
-flowchart TD
-    M["1. Open Movement: manifesto on GitHub and X"] --> E["Early Builders and Founders: activate quiet front door"]
-
-    E --> IN["2. Inbound Noise Loop: cold emails and calls hit the front door"]
-    IN -->|"Neutral handoff: talk to our agent"| NEW1["Senders experience the speed and claim their own agent"]
-
-    E --> OUT["3. Outbound Trust Loop: real requests to existing partners"]
-    OUT -->|"1-click reply, no account needed"| NEW2["Partners see 15-second turnaround and turn it on"]
-
-    NEW1 --> TIP["4. Reverse Pull: serious buyers sit behind agents, good suppliers plug in"]
-    NEW2 --> TIP
-    TIP --> E
-```
-
-Every cold email or cold call from the old world becomes fuel for the new one. And every real request sent to an existing business partner spreads Substrate along lines of real trust.
-
----
-
-## One Root, Modular System Tree
-
-Every company today runs 10 to 25 disconnected tools (CRM, Jira, accounting, spreadsheets, email, outreach) that do not share one source of truth. Substrate unifies them into **one modular tree on a single Kernel**:
-
-* **`quiet-door`** (replaces cold email filters, contact forms, screening)
-* **`ledger`** (replaces invoicing, bank reconciliation, own-data spend alerts)
-* **`work`** (replaces Jira, Linear, Asana, ticketing)
-* **`capacity`** (replaces shift rosters, planning, machine schedules)
-* **`relations`** (replaces CRM and PDF quotes with 1-click partner links)
-* **`network`** (replaces cold outbound, B2B marketplaces, and M&A brokers via the 3-layer Vector Space)
-* **`federation`** (open peer-to-peer HTTP discovery via `/.well-known/substrate.json` without a central monopolist)
-* **`autonomy`** (replaces noisy dashboards with at most 3 calm morning cards + earned autonomy + OpenOS Deadman Switch)
-
-### Inspired by OpenOS
-* **No folders, UI on command:** Type your intent into the top bar (*"Show my cash leaks"*, *"Find a SOC partner for week 12"*) and Substrate synthesizes a live cross-module view on the spot, with 1-click pinning for continuity.
-* **Deadman Switch:** Autonomous actions are strictly bounded by daily action and euro caps, with a 1-click Emergency Stop that forces Autonomy back to Level 0.
-* **Meetbank & Efficiency Ratchet:** Every performance claim is measured locally with p50/p95 latency, noise (stddev), and memory footprint (`npm run bench`).
-
-Install only the branches you need today; add more in one click as you grow. Because they all share one root and one Event Bus, completing out-of-scope work automatically drafts an invoice, reconciling payment updates verified network proof, and logging capacity refreshes backend matching in milliseconds. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full tree diagram and [TESTING.md](./TESTING.md) for local testing and multi-node simulation.
-
-## Vector Space Architecture (Why Not a Rigid Alphabet)
-
-Hand-built commerce languages (like EDI or 5,000-code industry taxonomies) go stale as soon as the real economy invents something new. Substrate instead uses a **three-layer funnel** with a vector space at its heart:
-
-1. **Layer 1: Hard Facts and Guardrails.** Time windows, geography, certifications, hard exclusions (like *"no WordPress"*), and Sybil-proof earned quotas filter out everything that is factually impossible in microseconds.
-2. **Layer 2: Dual Vector Space.** Companies are mapped into separate **demand**, **supply**, and **context** vectors so a shortage lands geometrically next to the right capability, and complementary companies serving similar customers surface for joint bids, partnerships, and M&A.
-3. **Layer 3: Calm Human Translation.** Only the tiny top set is evaluated for nuance and translated into at most three calm morning cards with clickable source evidence.
-
----
-
-## Run It Yourself in 10 Seconds (Zero Dependencies)
-
-Substrate runs out of the box on Node.js 20+ with zero external packages to install:
+Requirements: Rust toolchain (`rustc` / `cargo`, Rust 2024 edition). Zero unsafe code (`#![forbid(unsafe_code)]`), overflow checks enabled in both `dev` and `release`, and exact integer arithmetic (zero floats in canonical hashes or money).
 
 ```bash
-git clone https://github.com/pietbaudoinsarvi-pixel/substrate.git
-cd substrate
-npm start
+# 1. Run Clippy (zero warnings allowed) and all tests in debug + release
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+cargo test --release --workspace --locked
+
+# 2. Build the single compiled binary and run the 7-rung verification bank
+cargo build --release --locked --bin substrate
+./target/release/substrate verify-all
+
+# 3. Inspect a built-in craft/SME demo dossier (JSON with exact UTF-8 byte spans)
+./target/release/substrate demo pomp-p17-revisie --query "42 mm"
+
+# 4. Analyze any plain folder of .txt/.md/.eml/.csv files without mutating it
+./target/release/substrate analyze /path/to/your/project-folder
+
+# 5. Start the local 4-pane anti-chatbot workbench on 127.0.0.1
+./target/release/substrate serve --port 4173
 ```
 
-Open `http://localhost:3141` to explore:
-* **Calm Morning View:** at most 3 verified cards per company (Yes / No / Later) and the Earned Autonomy Ladder.
-* **Mycelium Vector Space:** interactive 2D projection of live companies connected by demand/supply matches, complementarity synergies, and double-blind mandates.
-* **Living Representation:** drop raw emails, capacity notes, or private truths and watch constraints and matches update instantly.
-* **Quiet Front Door (`/door/:slug`) & 1-Click Reply (`/reply/:token`):** experience both viral growth loops and verify that cold senders receive an identical, leak-free confirmation every time.
-* **Open Discovery Manifest:** `/.well-known/substrate.json`.
+---
 
-Run the full local verification suite (unit tests, 3-node live HTTP federation simulation, and the 120-company Meetbank benchmark):
+## Guiding Blueprints & Audit Trail
 
-```bash
-npm run verify
-```
+* **[EINDBEELD.md](EINDBEELD.md)**: the full architectural end-state (from a quiet local workbench to an open, reopenable economic commons).
+* **[TECHNIEKLADDER.md](TECHNIEKLADDER.md)**: the 7-rung engineering ladder where every rung earns its own keep with binary acceptance proofs and zero throwaway work.
+* **[REVIEW_LOG.md](REVIEW_LOG.md)**: transparent multi-model audit log (Codex `gpt-6.2-astra`, Claude Opus, and Grok 4.7) documenting every P0/P1 vulnerability found and fixed across Stage 0, Gate 1, and Gate 2.
 
-See [VALUES.md](./VALUES.md) for the core values baked into every trained model, [PROTOCOL.md](./PROTOCOL.md) for the 4-verb LLM-Graph protocol (`PULSE / KNOCK / CHAIN / SEAL`), [TESTING.md](./TESTING.md) for all local testing flows, [DISTRIBUTION.md](./DISTRIBUTION.md) for the zero-sales distribution strategy, and [VISIE.md](./VISIE.md) for the Dutch summary.
+---
+
+## Honest Engineering Status by Rung (Sports 1 to 7)
+
+We draw a sharp line between **enforced local on-disk mechanisms** and **in-process domain kernels** that still need multi-node networking, live bank APIs, or GPU-trained weights.
+
+| Rung | Crate Module | What the Rust Code Enforces Today | Open Next-Phase Boundary |
+|---|---|---|---|
+| **Sport 1: Stille Werkbank & Drie Boeken** | `hash.rs`, `lattice.rs`, `span.rs`, `deed.rs`, `books.rs`, `werkbank.rs`, `humus.rs`, `rosetta.rs` | Immutable source storage (`create_new`, symlink refusal), exact UTF-8 byte spans with `reverify()` anti-whitewashing & Outlook quote filtering, exact integer units (`4 cm == 40 mm`, `40 mm != 42 mm`), 5 deterministic finding types, two-way `manifest.sha256`, disposable `.substrate-cache/`, plain-folder non-mutating scan reporting `scanned_files`/`skipped_files`. | Currently scans UTF-8 text files (`.txt`, `.md`, `.eml`, `.csv`, `.log`, `.json`, `.xml`). Native PDF/OCR/spreadsheet extraction and locally sealed 16 GB LLM fine-tuning are next. |
+| **Sport 2: Zelfstandig Werkstuk & Membraan** | `membraan.rs` | Non-deserializable `Klasse1Blad` & `VerifiedPayee` (ISO-13616 IBAN mod-97), zero internal margin/price leakage verified byte-for-byte, internal `Herroep`, `Heropend` status, and broken spans block active export, minimal valid UBL-2.1 XML rejecting `<= 0` amounts, 4-line Tweede-Keer-Strook working lawfully without money (`euro_span: None`), offline return-code reopening. | Offline reply verification takes the issued `Klasse1Blad` in Rust; persistent return-code lookup index across machines is next. |
+| **Sport 3: Grensrij & Bank-Notaris** | `grensrij.rs` | Two-way commutative/idempotent Merkle-DAG `BoundaryDag` refusing internal/foreign deeds, mirrored disagreements, `IndependentPair` triangulation bound to `claim_target`, non-clonable persistent `BankNotary` (`save_state`, `load_state`, `verify_and_settle_persisted`) blocking IBAN swaps, replay of `reference_token` or `bank_tx_id`, and unverified VoP. | Multi-node peer transport and live PSD2/EU VoP bank API connectors are not yet wired; VoP attestations and booking proofs are local verified inputs. |
+| **Sport 4: Draagbare Keten & Cyclusverrekening** | `keten.rs` | Verified in-process `OpenPetriNet` enforcing zero unrouted boundary waste (ports + step residuals), `CapacityRegistry` blocking overlapping time windows, partial commits, aborted-tx reopens, and duplicate executions (non-clonable `PetriExecution` only constructible via `start_execution` with a non-deserializable `CommitCert`); recovery planning from actual token markings; polynomial-time `clear_debt_cycles` with runtime conservation check in release. | In-process domain kernel; cross-company distributed 2PC/reservation transport and multi-dossier ledger booking come next. |
+| **Sport 5: Begrensde Open Atlas** | `atlas.rs` | Verified in-process `TidalAtlas` passing the bit-identical Mirror Test on voluntary withdrawal, optional `with_min_k_contributors(k)` k-anonymity guard (never lifted by reopened counterexamples), `checked_add` overflow refusal, and non-bypassable `SelectionDiagram` requiring explicit selection nodes and local tests. | In-process domain kernel; trained cross-node `vec2vec` Rosetta bridges and differential privacy across sequential tides come next. |
+| **Sport 6: Tensor-Stofwisseling** | `stofwisseling.rs` | Verified in-process free-energy path ranking (`F_T = 100*E - T*H`) strictly inside hard admissibility bounds, non-clonable `RecoveryReserve` rejecting negative amounts and `share_bps > 10_000`, `compost_to_humus` blocking company/date/price leaks with hash-verified `OriginErasedHumus`, and `analyze_dossier_with_humus` feeding Sport 6 humus directly back into Sport 1. | Free-text statistical anonymization, Fisher-metric learning, and funded external reserve custody are next. |
+| **Sport 7: Levende, Heropenbare Bodem** | `bodem.rs` | Verified in-process `PlatonischKompas` (non-deserializable, anti-Sybil cone intersection, refuses axis reversal even on `advance_generation`, treats missing axes as `Incomparable`, blocks fallowing active axes) and two-phase `ReopenLedger` (`grant_immediate_protection` -> `finalize_investigation`) binding Phase 2 to the immutable stored Phase-1 petition with shortfall recording. | Genealogical independence proofs, DPP volume weighting, and persistent cross-community governance transport come next. |
+
+---
+
+## Core Design Principles Verified in Rust
+
+1. **Zero Goodhart KPI Scores:** No hidden supplier ratings, star scores, or pay-to-rank boosts in the Rust workspace.
+2. **Optional EuroSpan:** `Option<EuroSpan>` is first-class everywhere; `None` (money-free knowledge or direct exchange) is distinct from `0 EUR` and works end-to-end without penalty.
+3. **Anti-Chatbot 4-Pane Workbench:** Local UI served strictly on `127.0.0.1` with strict `Host` and exact `Origin` checks (rejecting DNS-rebinding and malformed headers).
+4. **Zero Throwaway Work:** Verified end-to-end by `end_to_end_zero_throwaway_chain_and_plain_folder_honesty` (Sport 1 -> Sport 2 handover & return code -> Sport 7 two-phase reopen -> TidalAtlas & Kompas gen 2 -> Sport 6 humus -> Sport 1 workbench).
+
+---
+
+## Repository Layout
+
+* `Cargo.toml`, `Cargo.lock`: Rust 2024 workspace manifest and lockfile.
+* `crates/substrate-core/`: Pure, `#![forbid(unsafe_code)]` library covering Sports 1 to 7 + integration tests (`tests/sport1_to_3.rs`, `tests/sport4_to_7.rs`).
+* `crates/substrate-cli/`: Single-binary CLI + local Axum HTTP server with embedded 4-pane HTML workbench (`ui.html`).
+* `training/`: Python QLoRA + Rosetta `vec2vec` training kit ready for Google GPU runs (kept in Python intentionally).
+* `src/` & `package.json`: Superseded early Node.js prototype (kept for historical reference only; contains an early paid-relationship match proxy that was intentionally removed from the Rust core).
+* `EINDBEELD.md`, `TECHNIEKLADDER.md`, `REVIEW_LOG.md`, `LICENSE`.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
