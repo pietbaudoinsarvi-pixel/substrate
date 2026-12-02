@@ -1,14 +1,16 @@
 # De Techniekladder van Substrate
-*Synthese van 12 onafhankelijke sparrondes (3 rondes elk met Opus, Fable, Astra en Sol)*
+*Synthese van 15 onafhankelijke sparrondes (3 rondes elk met Opus, Fable, Astra, Sol en Grok 4.7)*
 
 ---
 
 ## 1. De leidende wet van de ladder (anti-Goodhart op onszelf)
 
-Elke sport op de ladder voldoet aan drie harde eisen:
+Elke sport op de ladder voldoet aan vijf harde eisen:
 1. **Waarde voor wie Substrate vanmiddag weer verwijdert:** Sport 1 geeft één vakmens of MKB-bedrijf binnen 5 minuten na het aanwijzen van één rommelige klusmap of maildraad een antwoord waar hij direct op kan handelen, met klikbare bron en zonder één formulier in te vullen.
 2. **Nul wegwerpwerk (dezelfde DNA-structuur van Sport 1 tot Sport 7):** Elke sport is de ontaarde vorm van de volgende. Klimmen betekent een klep openzetten of een parameter optillen, nooit de kern herschrijven.
 3. **Binaire goedheidsproeven, nooit een score:** Elke sport heeft een proef die slaagt of zakt in het echte werk. Geen tellers, geen ranglijsten, geen uitnodigingsbanners, geen KPI's die we kunnen gamen.
+4. **Anti-chatbotgrens in het scherm + 100% open source:** Het scherm op Sport 1 heeft vier vaste plekken (bron, letterlijke spannes, openbaar sjabloon gevuld met alleen die spannes, en een lege sluiting), zonder proza-vak en zonder schrijfrecht voor het model op het log. Alle sjablonen, patronen en humus zijn 100% open source, zonder patenten of pacht.
+5. **Optionele eurospan (geld stil overbodig maken):** Vandaag werkt geld (euro's, facturen, banken) gewoon normaal mee, maar in elke daad is het eurobedrag een optionele span die wettig leeg mag blijven (zonder meter op leegte). Hulp, materie, capaciteit en open kennis sluiten zo steeds vaker rechtstreeks zonder dat er een euro hoeft te bewegen.
 
 ---
 
@@ -34,6 +36,7 @@ Om te zorgen dat Sport 1 al het volledige DNA van het verrijkte eindbeeld draagt
 3. **Velden als tralie-intervallen en gerichte voorwaarden:** "Eind maart" is `[21, 31] maart`; "31 maart" is een verfijning (doorsnede `{31}`). Onenigheid is exact een **lege doorsnede**. Relaties scheiden *hier blijkt dit uit* (lezen) van *dit werk steunt op deze voorwaarde* (gerichte heropening: `gedragen`, `weerlegd` of `open`).
 4. **Tweesporig zoeken + letterlijk vergelijken (het 40 mm vs. 42 mm-principe):** Vectoren vinden semantische verwantschap (*keerring* bij *afdichting*), exacte verwijzingen pakken elk onderdeelnummer, orderregel en revisie zodat niets wegzakt, en gestructureerde/letterlijke vergelijking op volledige bronfragmenten (met kolomkop, rijnaam en voorwaarde) voorkomt dat 2 mm verschil of *"mits oude as"* ooit verdwijnt in cosine-similarity.
 5. **Eerst het goedkope, dan het lokale model:** Deterministisch lezen (tekst, UBL, CSV, mailkoppen, maten, bedragen, revisies) geeft binnen seconden resultaat. Het gekwantiseerde lokale 9B tot 12B model op 16 GB VRAM verwerkt daarna gericht de relevante pagina's en scans.
+6. **Gesloten woordenschat van daden (`open`, `span`, `getuig`, `sluit`) met afgeleide vouw:** Het heden is een pure berekening (vouw) over het alleen-toevoegen log, geen los statusveld dat door een klok of model stiekem vooruit schuift. En het systeem scheidt *afwezig* (nog niet gekeken) scherp van *leegte* (bewust bekeken en leeg). Binnenshuis werkt de tweede lezer (bij vakantie of ziekte) al op Sport 2 vóórdat er een tweede bedrijf meedoet.
 
 ---
 

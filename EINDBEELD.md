@@ -1,9 +1,15 @@
 # Het Verrijkte Eindbeeld van Substrate
-*Synthese van 12 onafhankelijke sparrondes (3 rondes elk met Opus, Fable, Astra en Sol)*
+*Synthese van 15 onafhankelijke sparrondes (3 rondes elk met Opus, Fable, Astra, Sol en Grok 4.7)*
 
 ---
 
-## 1. De Platonische convergentie (waar alle vier de modellen onafhankelijk op uitkwamen)
+## 0. Twee ononderhandelbare grondprincipes
+1. **Radicaal open source, nul patenten en nul tolpoorten op ideeën:** Patronen, ontwerpen, code, vaklessen en humus zijn standaard vrij en open voor de hele wereld (Girards exponentiële klimaat `!A`: delen kost niemand iets). Het membraan beschermt uitsluitend de **rust, privacy en menselijke waardigheid** van echte mensen, nooit het oppotten van ideeën of intellectueel eigendom.
+2. **Geld stil en impliciet overbodig maken:** Geld is de oudste 1D-Goodhart-compressie van de mensheid. Vandaag werkt geld gewoon normaal mee zodat niemand buiten staat, maar elke euro is slechts een optionele aantekening (eurospan die wettig leeg mag blijven). Naarmate ketens, cyclusverrekening, open-source patronen en wederzijdse hulp rijker worden, sluit steeds meer waarde rechtstreeks in de fysieke werkelijkheid, en raakt geld langzaam vanzelf werkloos.
+
+---
+
+## 1. De Platonische convergentie (waar alle vijf de modellen onafhankelijk op uitkwamen)
 
 Zonder elkaars antwoorden te zien, convergeerden Opus, Fable, Astra en Sol onafhankelijk op zes dragende wetten:
 
@@ -24,6 +30,7 @@ Zonder elkaars antwoorden te zien, convergeerden Opus, Fable, Astra en Sol onafh
 | **Fable** | **Informatietheorie, Membraan & Bodembiologie** | **Eén Membraan-variatieprincipe** in ruimte, tijd en dood: $\max \mathcal{W} - \sum \tau_i I(X_i; T_i)$ op Aubins leefbaarheidskern met $0 \in R_K$. Synergie $+1$, redundantie $-1$, uniek $0$. **Wyner-Ziv** keert `vec2vec` om van privacy-risico naar bondgenoot (stuur alleen afwijking). Omdat redundantie zwijgt, wordt samenwerking **convex** (niet-lege Shapley-kern, kloof nul). **Microbiële koolstofpomp**: kennis gaat van vezel naar Fisher-metriek ($g' = g + \sum g_{T_i}$), herkomst wordt uitgeademd. **Zaailing-priming** (de oude bodem heeft de nieuwkomer nodig) en het **braakveld** (privacy = stilte = braak). |
 | **Astra** | **Vakmanschap, Hypergraaf & De Tweede Keer** | **Gerichte hypergraaf** met voorwaardelijke atomaire opties op schaarse capaciteit $C(r,t)$ en **geen afval aan de rand van de tekening** (elke neven- en reststroom heeft een vervolg of open bestemming). **Kleinste beslisrelevante fysieke proef**. **De Atlas** (topologie/buren boven exacte afstanden, Gröger 2026) die groeit via **contrasterende paren en tegenvoorbeelden** (duizend werkplaatsnamen, één scherp gedeeld onderscheid). **Vroege overdrachtssignalen** op de laatste gelegenheid voor een verborgen vakmens verdwijnt. **De Tweede Keer**: elke levering heeft twee ontvangers (wie vandaag betaalt, en de onbekende vreemde over een jaar). |
 | **Sol** | **Open Petri Nets, Polycentrie & Recht op Heropening** | Bedrijven als **Open Petri Nets** (Baez & Master) met getypeerde grensplaatsen: bij uitval halverwege toont de actuele markering direct wat aanvaard is, welk herstelmandaat direct actief wordt, en hoe een vervangend pad wordt ingevlochten. **Polycentrische kringen (Ostrom)** bewaken cumulatieve grenzen (zoals een waterbekken) met onafhankelijke tegenmeting en noodrem voor zwakkere kringen. **Pearl & Bareinboim selectiediagrammen** op de Atlas voor geldige transportabiliteit. **Herstel geregeld op het moment van voordeel** (gedeelde reserves + vrij vertrek). **Het Recht op Heropening** volgt het gevolg over de tijd heen en verfijnt Atlas, reserves en Kompas. |
+| **Grok 4.7** | **Lineaire Logica, Fractale Menswortel & Immunologisch Kompas** | **Girards lineaire logica (`A` vs. `!A`):** materie, uren en menselijke aandacht worden verbruikt en zijn niet kopieerbaar; ideeën en patronen (`!A`) zijn vrij open-source klimaat zonder pacht. **Fractale menswortel (`Vrucht_n ⊬ α`):** bedrijven zijn vruchtlichamen, mensen zijn de wortels ("het bedrijf bezit de handen niet"); micro-meldingen maken plaats voor het rustige *bed van de oogst*. **Immunologisch geheugen tegen Goodhart (epitopen):** afgedankte proxies laten hun schadevorm achter, en elke nieuwe maat noemt bij geboorte haar eigen doodsvorm. **Genademarge zonder politie:** niet-exporteerbare in-kind gaven voor zaailingen + de gewone winter scheidt echte groei van parasieten zonder wederkerigheids-KPI. |
 
 ---
 
