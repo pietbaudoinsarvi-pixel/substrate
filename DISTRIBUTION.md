@@ -1,93 +1,94 @@
-# Substrate Distribution Plan: Spreading Through the Economy Without Sales
+# Substrate Distribution & Societal Transformation Plan
 
-A system designed to eliminate cold outreach cannot grow through cold outreach. If Substrate needed a sales team to spread, the premise would already be broken.
+A system designed to eliminate noisy outreach and hidden tollbooths cannot grow through cold spam or paid gatekeeping. Distribution must be **structural, human, and verifiable**: every real-world workflow on day one delivers immediate relief to working hands while pulling companies and public institutions step by step toward radical business openness.
 
-Distribution has to be **structural**: built directly into the product so that every interaction with the old, noisy economy converts directly into adoption of the new, quiet backend.
-
----
-
-## Why Adopting Substrate Must Be a No-Brainer
-
-Nobody joins an empty network, and nobody fills out a 30-field company profile. Substrate only wins if it passes the **two-minute selfish test**:
-
-> If I turn this on today, and literally nobody else in my industry uses it yet, is my week immediately quieter, clearer, and more profitable?
-
-Yes, because on day one Substrate gives every user three things for free, solo:
-1. **A Quiet Front Door (`/door/your-company`)** you drop into your email signature, LinkedIn bio, X profile, and website contact page: *"No cold calls or sales pitches. Send proposals through our Substrate door."*
-2. **An Honest Internal Mirror** generated automatically from real footprints (invoices, emails, capacity notes) plus whatever you tell your private agent. No forms.
-3. **Instant Relief from Noise** where cold emails and pitches are absorbed silently and converted into at most three calm cards per morning.
+Substrate moves **in tandem with Modern People** (`pietbaudoinsarvi-pixel/modern-people`, with `MANIFEST.md`, `PLAN.md`, and `modernpeople.one`). Modern People is the larger human shift above ground; Substrate is the quiet, open Rust backbone beneath it.
 
 ---
 
-## The Five Self-Spreading Engines
+## 1. Day-One Value Without Network Effects (The Monday 07:00 Test)
+
+Nobody joins an empty network, and no craftsperson fills out a 30-field profile. Adoption starts on one local disk with zero lock-in:
+
+1. **Four lines that stay on the dashboard of a working landscaper, installer, or metalworker:**
+   - Thursday evening administration ends, and you keep more net income or time per job.
+   - Your client sees the work they pay for; your pricing and margins stay yours unless something equivalent is placed on the table.
+   - If you dislike it, you leave on Friday with your entire archive in formats your accountant already reads.
+   - Your crew learns one photo and one check. Nothing more.
+2. **Solo Rust Workbench (Sport 1):** Point `substrate analyze <folder>` at a messy local project folder. Within five minutes, it surfaces measurement conflicts (`40 mm` vs. `42 mm`), missing decisive attachments, open exceptions, and revision overrides with exact clickable source spans.
+3. **Account-Free Handover (Sport 2):** Send a clean standalone handover sheet (`Klasse1Blad`) and 4-line Tweede-Keer-Strook to a client, subcontractor, or repair technician. Recipients install nothing and need no account.
+
+---
+
+## 2. The Openness Ladder: How Companies Choose to Open Up Safely
+
+Companies keep information closed for four rational reasons in the old market: margin squeezing by dominant buyers, design theft, fear of liability/shame, and zero short-term return. Moral lectures never fix that. Two symmetric mechanisms built directly into Substrate do:
+
+1. **Named Silence (`Waarde / Stilte / Gat`):** The first valid Open Book requires zero suicidal confession. Every agreed schema field holds either a source-verified `Waarde`, an authorized `Stilte` (with fixed reason and `EpochDay` reopening date), or an explicit `Gat`. Selective open-washing dies immediately because silence can no longer hide inside a glossy brochure.
+2. **Symmetric Gaze ("Looking Costs the Same Field"):** Public product, provenance, and repair fields are open to all. Anyone requesting deeper insight (cost bands, capacity, incident logs) must first register the corresponding counterpart field in their own book (for equal roles: the exact same field; for different roles such as buyer/bank/insurer/government vs. craftsperson: a pre-agreed role pair). Dominant watchers must walk through the same door first.
+3. **The Human Lock (`&PubliekBoek`):** Businesses become legible; individual humans keep the unconditional right to stay illegible. Worker names, individual wages, schedules, sick leave, and personal notes are structurally excluded at the Rust type boundary. Firms under 10 people publish at most standardized norm hours/rates; solo craftspeople never expose personal income as "margin."
+
+The five independent rungs (never a public ranking, never a paid seal):
+- **Rung 0:** Local books only; everything external on Named Silence.
+- **Rung 1:** Paid job proof only (agreement, measurements, delivery proof, invoice, Tweede-Keer-Strook).
+- **Rung 2:** Open provenance, energy/material footprint, repair manuals, resolved lessons, and anonymized idle machine capacity.
+- **Rung 3:** Reciprocal Open Book strictly between buyer and supplier (never competitor-to-competitor price sharing, honoring competition law), guarded by two smoke alarms: never expose fine cost data while one client exceeds 30% of revenue or while alternative work liquidity is too low to refuse a predatory bid.
+- **Rung 4:** Open floor (patent-free drawings, recipes, test results, and open-hardware specs under MIT / CERN-OHL-S).
+
+---
+
+## 3. The Distribution Engines (Bridging 2026 to the Quiet Backend)
 
 ```mermaid
 flowchart TD
-    E0["Engine 0: Open Source and Manifesto on GitHub, X, and HN"] --> N1["First 500 Builders and Founders add Quiet Front Door link"]
-
-    N1 --> E1["Engine 1: The Noise Converter absorbs cold emails and calls"]
-    E1 -->|"Neutral receipt plus 2-min claim link"| N2["Cold senders see a cleaner way in and claim their own door"]
-
-    N1 --> E2["Engine 2: The 1-Click Trust Loop for real partner requests"]
-    E2 -->|"Account-free 1-click reply page"| N3["Partners experience 15-second turnaround and join from real trust"]
-
-    N2 --> E3["Engine 3: Accounting and Invoice Rail (Moneybird, Exact, Stripe, Peppol)"]
-    N3 --> E3
-    E3 -->|"Repeated paid history becomes portable proof"| E4["Engine 4: Reverse Pull forces good suppliers onto the backend"]
-    E4 --> N1
+    E0a["Engine 0a: Agent S (Human Mycelium & 6 Projects)"] --> C1["Clusters of 5 Open Together on One Day"]
+    E0b["Engine 0b: Open-Source Rust Repo + modernpeople.one"] --> C1
+    C1 --> W1["Wedge 1-3: Thursday Relief, Offer Clause, Supplier & Anchor Pilot"]
+    W1 --> A1["Public Anchors (Housing Corps, Municipalities, Hospitals, Schools)"]
+    A1 --> EU["EU Rules as Free Flywheel (DPP/ESPR, Right to Repair, Peppol, Data Act)"]
+    EU --> RP["Reverse Pull + Autonomous Forks Worldwide"]
+    RP --> Sunset["Agent S Sunsets Into Substrate's Own Quiet Backend"]
 ```
 
-### Engine 0: The Cultural Wedge (Day 1 to Day 30)
-* **No corporate landing page, no "Book a demo" button.** Launching an anti-sales protocol with a sales funnel kills credibility instantly.
-* **Zero-dependency open-source repo (`git clone` + `npm start` in 10 seconds)** plus a hosted 1-click version so non-technical founders can claim `substrate.link/your-company` in two minutes.
-* **The Status Signal:** Early adopters put the Quiet Front Door badge in their email footer, X bio, LinkedIn header, and website:
-  > `No cold outreach. Talk to our Substrate agent: substrate.link/acme`
-  Just like "Sent from my iPhone" or a Calendly link, the badge signals competence and respect for time. Every single email an adopter sends advertises Substrate for free.
+### Engine 0a: Agent S (The Human Mycelium Bridge, with Explicit Sunset Rule)
+The rebuilt, ultra-lean Marketing OS (**Agent S**) serves as the temporary human connection engine during the 2026 to 2028 bridge:
+- **Zero old-marketing bloat:** 0% SEO, 0% paid ads, 0% spam blasts, 0% forced content calendars, and 0% cashflow Goodhart KPIs.
+- **Six live springboards in tandem:** **Modern People** (`modernpeople.one`, culture and free tables), **Substrate** (the quiet backend), **Bombos** (already embedded inside real Dutch SMEs, seeding Sport 1/2 workbench and handover DNA), **Poldermarketing / PolderAI** (guiding growing companies from noisy ads to Named Silence and Open Books), and **PietxBaudoinxAI / Picturing Museums** (opening the higher cultural and museum network).
+- **Market-to-Substrate feedback loop:** Real friction from kitchens, vans, workshops, and anchor meetings flows directly back into the Rust engineering sessions.
+- **Self-abolition rule:** Agent S is temporary scaffolding. As clusters of five, public anchors, `/.well-known/substrate.json`, Open Books, and independent forks take over, Agent S hands off its connection role rung by rung and dissolves into the quiet backend.
 
-### Engine 1: The Noise Converter (Turning Spam Into Growth)
-Every active business receives 20 to 100 unsolicited pitches per week. In the old world, that noise is pure waste. In Substrate, **the noise of the old system is the distribution fuel of the new system.**
-* Every cold sender receives the exact same calm, neutral confirmation (zero information leaked about whether there is a match):
-  > *"Received by Acme's Substrate front door. Proposals are evaluated quietly in the backend. Want your own quiet front door, or want your company agent to handshake directly? Claim yours in 2 minutes."*
-* Even a 3% conversion rate on inbound noise turns every single user into a self-replicating node.
+### Engine 0b: Open Source, Forkable Starter Kit, and `modernpeople.one`
+No corporate sales funnel and no "Book a demo" gate. Both the Rust workspace (`cargo build --release`) and the Modern People Manifesto, Plan, and Free Table Starter Kit live open and forkable from week one, so independent builders and workshops in other cities and countries can start without asking permission.
 
-### Engine 2: The 1-Click Outbound Trust Loop (The DocuSign Effect)
-Cold strangers are skeptical; existing business partners already trust each other.
-* When Company A approves a Substrate card to ask three trusted partners for availability, a quote, or a joint bid, Substrate sends a clean, ordinary email with a **single-click reply link** (no signup, no password).
-* The partner answers in 15 seconds ("Available week 14 / Not this time / Counter-proposal").
-* The moment they hit submit, one quiet line appears: *"Done in 15 seconds. Want Substrate to answer these from your own calendar and invoices automatically?"*
-* Because the invitation arrives attached to real revenue from a real client, conversion is dramatically higher than any ad or cold campaign.
+### Engine 1: Clusters of Five Opening Together ("Naked Together Is a Sauna")
+Convincing one lone business to open its books takes months. Five trusted local businesses (e.g., landscaper, installer, carpenter, metal shop, repair shop) opening on the exact same Monday morning at 07:00 with a shared **Hands-First agreement** creates immediate peer safety and real cross-capacity work.
 
-### Engine 3: The Density Beachhead (Same-Side Liquidity First)
-Wide, thin networks die. A bakery and an industrial steel fabricator rarely need each other on day one.
-* Substrate seeds density inside **clusters where every company is simultaneously a buyer and a seller** with perishable daily capacity:
-  1. **Wave 1: Technical & digital service firms (10 to 200 people)** who already subcontract specialists to each other and suffer daily from idle bench hours vs. urgent client shortages.
-  2. **Wave 2: Technical installation, engineering, and light manufacturing** where idle machine hours and certified crews are expensive every single day.
-  3. **Wave 3: Logistics, wholesale, and regional B2B** where empty trucks, warehouse space, and surplus inventory map straight into the vector space.
-  4. **Wave 4: Cross-sector partnerships, succession, and M&A** where proven multi-year collaborators discover deeper synergies and double-blind acquisitions.
-* **The Expansion Rule:** Let the payment graph pick the next sector. Only open a new sector once at least 30 companies in it have already interacted with existing members through 1-click reply links.
+### Engine 2: The Three Fast Wedges (January to June 2027)
+1. **The Saturday / Thursday Wedge:** Reclaim real administrative hours in 30 days on local files the accountant already reads.
+2. **The Offer Clause:** One copy-paste paragraph on every quote establishing Named Silence, 30-day exit with full data export, and no external AI training on job data.
+3. **Suppliers First, Then Public Anchors Under Threshold:** Invoke the EU Data Act and Right to Repair on expiring supplier contracts first, then bring one proven handover dossier into an existing maintenance framework at a housing corporation, municipality, or school (no two-year tender).
 
-### Engine 4: Reverse Pull and Open Federation (The Tipping Point)
-Once a critical mass of serious buyers sit behind a Substrate front door, the game flips permanently:
-* **Good suppliers with great products love it:** they no longer lose to mediocre competitors with 500-person sales teams. Their verified delivery history speaks for itself.
-* **Incumbents cannot copy it without cannibalizing themselves:** ad networks and social networks depend on selling attention and ranking. Substrate's constitutional rule ("placement is never for sale; your agent serves only you") is structurally impossible for ad-driven giants to match.
-* **No central lock-in:** every company owns its own representation and can export or federate via `/.well-known/substrate.json`. Because nobody fears being trapped by a monopoly, even large companies and ecosystems can safely plug in.
+### Engine 3: Public Anchors, EU Flywheel, and Counter-Power
+- **Public Anchors:** One housing corporation or municipality requiring open handover dossiers and independent repairability pulls dozens of subcontractors along naturally.
+- **EU Laws as Free Flywheel:** Free local validation and one-click export for ESPR Digital Product Passports (EU 2024/1781), Right to Repair, EN 16931 / UBL / Peppol, and EU Data Act turn compliance pain into an open-company advantage.
+- **Counter-Power:** Where monopolies, land speculators, or closed platforms refuse to open voluntarily, unions, user cooperatives, investigative journalism, public land acquisition, and statutory switching rights build open pressure alongside the protocol.
 
 ---
 
-## Anti-Failure Guardrails (Why This Won't Rot Into Spam or Ariba)
+## 4. Constitutional Guardrails (Replacing Legacy Quotas and Euro-Gating)
 
-1. **Zero-Leak Receipts:** Cold senders never learn `no-fit` or timing differences, stopping competitors from probing strategy.
-2. **Earned Quotas (Sybil-Proof):** Unsolicited reach scales only with *distinct, verified paying counterparties* (grouped by UBO/ownership) without credit notes. Two colluding companies paying each other 100 times earn zero extra quota.
-3. **No Supplier Price Squeezing:** Substrate never compares supplier A's confidential price against supplier B's across tenants. Savings reports use only your own historical data; cross-company matches rank on fit, timing, and verified delivery.
-4. **Earned Autonomy Ladder:** Users start with full control (filter and suggest only) and unlock higher autonomy per category only after the system proves itself in real euros.
+To align strictly with the Rust core and Modern People Manifest, all legacy payment-history quotas, euro-gated autonomy tiers, payment-graph sector gates, spam-recruiting loops, and conversion KPIs are **permanently retired**:
+
+1. **No Payment History as Gatekeeper (The Lagos Test):** Access and objection rights never depend on past euro volume or social profiles. `Some(EuroSpan)` (clean invoice) and `None` (money-free exchange) are both permanent first-class freedoms. Newcomers enter via task-scoped proof, sample work, or references.
+2. **Contestable Decisions Everywhere:** Any rejection, throttling, exclusion, or quiet omission must record a private decision receipt naming the facts, rule version, responsible circle, and an offline paper-compatible appeal code. Unsolicited traffic is bounded by recipient preferences, rate limits, and blocks, never by opaque central scores.
+3. **Hands First (AI Now, Robotics Later):** Reclaimed AI hours and cost savings flow first to physical craftspeople and care workers (shorter weeks, higher net return, zero forms), with quarterly task-cost split visibility.
+4. **No Rankings, No Paid Assurance Seals:** Publishing a public openness leaderboard or requiring paid certification to be "officially open" violates the constitution and triggers an immediate stop.
 
 ---
 
-## The 90-Day Proof Milestones
+## 5. Binary 90-Day Proof Checks (Zero Goodhart Targets)
 
-| Milestone | Concrete Signal | Meaning |
-|---|---|---|
-| **Day 14** | Public GitHub repo + 50 founders actively putting their Quiet Front Door link in bio/email | Cultural resonance confirmed without ads |
-| **Day 30** | 30 active companies in Beachhead Cluster 1 importing real footprints (invoices/emails) with zero manual forms | Solo value proven |
-| **Day 60** | 100+ external partners replying through 1-click links, 15%+ converting into active nodes | Organic viral loop proven |
-| **Day 90** | 20%+ of cluster members closing a new verified transaction or joint bid within 30 days | Backend economy proven |
+Instead of vanity growth targets, the first 90 days pass or fail on concrete binary realities:
+- **Day 30:** Can one outside builder fork both repos and run `substrate analyze` on a real folder without help? Have five real tables/conversations produced five concrete commitments?
+- **Day 60:** Did five local businesses open their books (with Named Silence and the Human Lock intact) on the same day, complete at least one real cross-capacity job, and give at least one working craftsperson measurable net hours back?
+- **Day 90:** Can a second independent buyer or technician verify and reuse the exact same handover dossier without an account, and can an unfairly excluded newcomer inspect and appeal the ruling cleanly?

@@ -14,9 +14,11 @@ The best technology disappears into the basement so the surface of life gets qui
 
 Why do real companies hide idle capacity, shortages, cost structures, or succession plans behind polished marketing copy? Not primarily out of human pride, but because of **information leak costs**: today there is only one switch in the economy. Either something is **fully public** (where competitors poach your team, buyers squeeze your margins, and spammers flood your inbox), or it is **locked inside one head or spreadsheet** (safe, but invisible to every genuine match).
 
-Substrate introduces a **Membrane** (selective permeability without leakage):
-* **Inside your local books:** real documents, exact measurements, internal margins, idle hours, and honest constraints stay strictly on your own disk.
-* **Across the membrane (Klasse 1):** only verified, filtered handover facts, explicit exceptions, and open assumptions cross the boundary. Internal pricing and strategy never leak.
+Substrate introduces a **Membrane** with a sharp split between **open businesses** and **illegible humans**:
+* **Inside your local books:** real documents, exact measurements, honest constraints, and all personal worker data stay strictly on your own disk. Individual humans unconditionally keep the right to remain illegible.
+* **Across the membrane (`Klasse1Blad` & `&PubliekBoek`):** addressed handovers carry only verified job facts and exceptions, while voluntary Open Books progress via **Named Silence** (`Waarde / Stilte / Gat`) and **Symmetric Gaze** ("looking costs the same field") so businesses can open up safely without exposing workers or getting squeezed by closed buyers.
+
+Substrate moves in tandem with **Modern People** (`pietbaudoinsarvi-pixel/modern-people`, where `MANIFEST.md` and the unified transformation plan `PLAN.md` live). Modern People is the broader human shift above ground; Substrate is the quiet open backend beneath it.
 
 When truth stops being punished by the market, accurate company representations finally become possible, turning idle machines, empty trucks, open specialist hours, and craft partnerships into quiet, verifiable matches.
 

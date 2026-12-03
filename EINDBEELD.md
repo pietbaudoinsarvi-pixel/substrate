@@ -3,9 +3,13 @@
 
 ---
 
-## 0. Twee ononderhandelbare grondprincipes
+## 0. Vier ononderhandelbare grondprincipes
 1. **Radicaal open source, nul patenten en nul tolpoorten op ideeën:** Patronen, ontwerpen, code, vaklessen en humus zijn standaard vrij en open voor de hele wereld (Girards exponentiële klimaat `!A`: delen kost niemand iets). Het membraan beschermt uitsluitend de **rust, privacy en menselijke waardigheid** van echte mensen, nooit het oppotten van ideeën of intellectueel eigendom.
-2. **Geld stil en impliciet overbodig maken:** Geld is de oudste 1D-Goodhart-compressie van de mensheid. Vandaag werkt geld gewoon normaal mee zodat niemand buiten staat, maar elke euro is slechts een optionele aantekening (eurospan die wettig leeg mag blijven). Naarmate ketens, cyclusverrekening, open-source patronen en wederzijdse hulp rijker worden, sluit steeds meer waarde rechtstreeks in de fysieke werkelijkheid, en raakt geld langzaam vanzelf werkloos.
+2. **Geld stil overbodig maken zonder de vrijheid van de factuur af te pakken:** Geld is de oudste 1D-Goodhart-compressie van de mensheid. Vandaag werkt geld gewoon normaal mee zodat niemand buiten staat, maar elke euro is slechts een optionele aantekening (`Option<EuroSpan>`, die wettig `None` mag blijven). Tegelijk blijft een schone, betaalde factuur (`Some(EuroSpan)`) voor kleine spelers altijd een volwaardige vrijheid (`klaar is klaar`, niemand iets schuldig blijven in een gunsteneconomie). Naarmate vaste levenskosten, ketens, cyclusverrekening en open patronen rijker worden, verliest geld vanzelf zijn greep.
+3. **De Hovenier-regel (handen eerst, AI nu en robotica later):** AI ontlast vandaag al het papier- en coördinatiewerk, terwijl algemene fysieke robotica nog jaren duurt. Zolang menselijke handen het lichamelijke en verzorgende werk dragen, stromen de eerste vrijgekomen uren en waarde naar hogere netto-opbrengst, kortere weken en minder slijtage voor die uitvoerders. Zorg wordt het eerst vrij voor wie haar ontvangt en het laatst voor wie haar geeft. Eerst dalen de noodzakelijke levenskosten duurzaam, daarna pas de noodzaak van loon.
+4. **Open bedrijf, onleesbaar mens (en aanvechtbare achtergrond):** Bedrijfs-, keten-, grondstof-, energie- en capaciteitsdata bewegen via **Benoemde Stilte** (`Waarde / Stilte / Gat`) en **rol-gepaste Symmetrische Inzage** ("kijken kost hetzelfde veld") naar maximale openheid. Individuele mensen behouden onvoorwaardelijk **het recht om onleesbaar te blijven** (afgedwongen op typeniveau in `&PubliekBoek`, niet slechts als beleid). En niets wat bepaalt of iemand toegang krijgt of uitgesloten wordt, mag onzichtbaar of onaanvechtbaar zijn.
+
+*Tandem met Modern People:* Substrate is de stille economische ondergrond en een significant gevolg van de bredere bewustzijnsshift. **Modern People** (`pietbaudoinsarvi-pixel/modern-people`, met `MANIFEST.md` en `PLAN.md`) is het grotere geheel boven de grond: spel, kunst, vrije tafels, open werkplaatsen, zorg, wetenschap en mens-AI-samenwerking. Beide bewegen in tandem, en elke werkplaats mag Substrate altijd vrij verlaten of de code vertakken.
 
 ---
 
@@ -40,7 +44,7 @@ Zonder elkaars antwoorden te zien, convergeerden Opus, Fable, Astra en Sol onafh
 Elk bedrijf bezit lokaal en soeverein één wortel:
 * **De harde kern (deterministisch, vlakke verbinding $F=0$):** exact drievoudig grootboek, daden, voorraad, capaciteit $C(r,t)$, getypeerde Open Petri Net-grenzen, atomaire voorwaardelijke opties, herstelmandaat en dragers van handelingsruimte (patroon, recht, sleutel, proefstuk).
 * **De levende laag (LLM + lokale vectoren, ontspannen naar $\mathcal{H}^1$):** vangt vakmanschap, impliciete kennis, gevoel, contrastgevallen en functionele abstractie. Toont mensen uitsluitend een scherm waar een echte keuze, onvergelijkbaarheid of open fysieke proef ligt.
-* **Het semipermeabele membraan:** laat uitsluitend **synergie** door, houdt het unieke binnen, en gebruikt de gedeelde geometrie als Wyner-Ziv zij-informatie zodat redundantie zwijgt. Specialistische vaktools (CAD, CNC, sensoren) pluggen later direct in als zintuigen en handen.
+* **Het semipermeabele membraan met drie heldere lagen:** (a) het volledig lokale dossier op eigen schijf, (b) de geadresseerde overdracht voor één opdracht (`Klasse1Blad`), en (c) het vrijwillige openbare boek (`&PubliekBoek`, met `Waarde / Stilte / Gat` en een keiharde typegrens tegen persoonsvelden). Het laat synergie en verifieerbare bedrijfsopenheid door, houdt mensen onleesbaar, en gebruikt de gedeelde geometrie als Wyner-Ziv zij-informatie zodat redundantie zwijgt. Specialistische vaktools (CNC, CAD, sensoren) en later open robotica pluggen in als zintuigen en handen.
 
 ### Laag 2: De Open Atlas & Gedeelde Geometrie (`vec2vec`)
 * Geen centraal datacenter en geen enkelvoudig coördinatenstelsel, maar een **Atlas van lokale kaarten** met kleine, open, periodiek gedestilleerde `vec2vec`-bruggen (restrictiekaarten van de schoof).
@@ -56,9 +60,11 @@ Elk bedrijf bezit lokaal en soeverein één wortel:
 ### Laag 4: Het Platonische Kompas, Polycentrie & Het Recht op Heropening
 * **Twee niveaus:** de blijvende invariant (de vorm van verantwoording: wie krijgt baten, wie draagt lasten/onzekerheid, welke alternatieven bestaan, wie kan herstel afdwingen) en de levende invariant (de gedeelde richting waar heterogene menselijke ruimtes, het bodemvoedselweb en vertraagde fysieke uitkomsten op convergeren).
 * **Onkaapbare partiële orde:** doorsnede van onafhankelijke dominantiekegels (**krimpen kan, draaien niet**), DPP-volumeweging op genealogische onafhankelijkheid (klonen wegen nul), gerandomiseerde en sterfelijke proxies getoetst op een **braakveld**, en **polycentrische kringen (Ostrom)** voor cumulatieve en stemloze gevolgen (rivier, bodem, toekomst) met functiescheiding en geërfde voorspellingen.
-* **De twee ultieme proeven op de werkelijkheid:**
+* **De vier ultieme proeven op de werkelijkheid:**
   1. **De Tweede Keer:** kan een onbekende vreemde een jaar later, zonder de oorspronkelijke maker, het werk met eigen recht, gereedschap en onderscheid herstellen en verbeteren?
   2. **Het Recht op Heropening:** kan wie maanden of jaren later een gevolg draagt (ook buiten het oorspronkelijke contract) de grens heropenen, bescherming en herstel krijgen, en daarmee tegelijk de Atlas, de reserves en het Kompas scherper achterlaten?
+  3. **De Lagos-proef:** heeft een kleine, betalende nieuwkomer (`Some(EuroSpan)`) zonder sociaal profiel precies dezelfde toegang en aanvechtbare bezwaarroute bij weigering als een geldloze deelnemer (`None`)?
+  4. **De Onleesbaarheidsproef:** kan een buitenstaander met opeenvolgende Open Boeken en Atlas-getijden geen enkele individuele werknemer, diensttijd of geweigerde profilering reconstrueren?
 
 ---
 
